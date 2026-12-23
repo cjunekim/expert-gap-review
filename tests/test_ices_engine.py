@@ -1351,6 +1351,13 @@ class TestIcesEnginePhase3(unittest.TestCase):
         page = eng.render_report_html(self.state, self.episodes, self.ir)
         self.assertEqual(eng.verify_html_offline(page, redact_terms=["Strong", "Block"]), [])
 
+    def test_37_a_quote_must_stand_in_the_message_word_for_word(self):
+        said = "Honestly, I **said yes** on the spot,\nand it\u2019s already hurting the schedule. I wanted to say no."
+        for quote in ("I said yes on the spot, and it's already hurting the schedule", "honestly, I said yes … already hurting the schedule.", "\u201cI wanted to say no\u201d"):
+            self.assertTrue(eng.quote_in_message(quote, said), quote)
+        for quote in ("I said no on the spot", "already hurting the schedule … I said yes on the spot", "I … no", "...", ""):
+            self.assertFalse(eng.quote_in_message(quote, said), quote)
+
 
 class TestIcesEnginePhase4E2E(unittest.TestCase):
     def setUp(self):
@@ -1473,6 +1480,26 @@ class TestIcesEnginePhase4E2E(unittest.TestCase):
         html_text = out_html.read_text(encoding="utf-8")
         self.assertEqual(eng.verify_html_offline(html_text), [])
         self.assertIn(" Q ", html_text)
+        # Every quote was looked up in the conversation it comes from, and the report says so.
+        self.assertEqual(html_text.count("대화 원문에 있음"), 3)
+        self.assertNotIn("엔진이 원문과 대조하지 않음", html_text)
+
+        # An invented quote, or words the user never wrote about themselves, stop the build.
+        for spoil in (lambda e, i: e[0].update(quote_verified="I quit my job today and it felt wonderful."),
+                      lambda e, i: i["options"][0]["self_image"].update(user_words="I am someone who never finishes anything.")):
+            eps_bad, ir_bad = json.loads(json.dumps(episodes)), json.loads(json.dumps(ir))
+            spoil(eps_bad, ir_bad)
+            bad_ep, bad_ir, bad_out = self.root / "bad.jsonl", self.root / "bad_ir.json", self.root / "bad.html"
+            bad_ep.write_text("\n".join(json.dumps(x) for x in eps_bad), encoding="utf-8")
+            eng.save_json(bad_ir, ir_bad)
+            self.assertEqual(eng.main(["build", "--state", str(state_p), "--episodes", str(bad_ep), "--ir", str(bad_ir), "--out", str(bad_out)]), 2)
+            self.assertFalse(bad_out.exists())
+        # Without the export the report is built, and says that its quotes were not compared.
+        gone = eng.load_json(state_p)
+        gone.update(inputs=["no/such/export.zip"], read_inputs=["no/such/export.zip"])
+        found, errs, warns = eng.check_quotes(gone, episodes, ir)
+        self.assertEqual((found, errs, [w["code"] for w in warns]), ({}, [], ["QUOTES_NOT_CHECKED"]))
+        self.assertIn("엔진이 원문과 대조하지 않음", eng.render_report_html(gone, episodes, ir, found))
         self.assertIn(eng.ENGINE_VERSION, html_text)
 
     def test_18_skill_package_and_skill_md_integrity(self):

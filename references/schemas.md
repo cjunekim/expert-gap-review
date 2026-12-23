@@ -23,11 +23,13 @@ All files must be UTF-8 encoded. `ices_engine.py build` runs `verify` fail-close
   "observed_feedback": "Directly observed result or reaction in the record",
   "payoff_mechanism": "progress | relief_escape | control_illusion | conflict_avoidance | self_protection | enjoyment | social_approval | obligation_creation | unknown",
   "evidence_status": "observed_outcome | intention_only | analysis_request_only | unobserved_outcome",
-  "quote_verified": "Short verified quote from original text or null"
+  "quote_verified": "Short quote, word for word from the original, or null"
 }
 ```
 
 A scene read from an AI conversation points at its sampled conversation (`sample_id`). A scene from the user's calendar or mail, one the user told from their own records in this review (`user_account`), or one from notes and other files (`other_record`) carries `source` and `source_note` and needs no `sample_id` (`EPISODE_BAD_SOURCE`, `EPISODE_SOURCE_NOTE_MISSING`). The report prints the source beside the scene. A calendar entry alone is `intention_only`: it shows a plan, not that the thing happened.
+
+The engine looks up every `quote_verified` of an `ai_chat` scene, and every `self_image.user_words` taken from such a scene, in the conversation it is said to come from (the inputs of the last `read`, or `--inputs`). A quote that is not there stops the build (`QUOTE_NOT_IN_CONVERSATION`). Capital letters, line breaks, curly or straight quote marks and Markdown emphasis make no difference; `…` may stand for words left out within one message. When the conversation cannot be opened the report is built with the warning `QUOTES_NOT_CHECKED` and says beside each quote that it was not compared. Quotes from a calendar, a mail or the user's own account are never compared by the engine.
 
 ## 2. `report_ir.json`
 

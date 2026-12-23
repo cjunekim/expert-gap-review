@@ -126,6 +126,7 @@ Verify and note privately:
    - Never count truncated threads, titles, or summaries as full reads.
    - `verify` / `build` will **hard-block** any report citing a `partial` or `unread` sample.
 3. **Code verified episodes into `episodes.jsonl`** (one JSON object per line) as you read:
+   - **Quotes are copied, not recalled.** `quote_verified` holds words that stand in that conversation, copied from what `read` printed; `…` may mark words left out within one message. `build` looks each quote up in the conversation and stops at one that is not there. With no short passage worth quoting, use `null`.
    - **Strict attribution:** Separate who spoke, proposed, promised, acted, and experienced the outcome (`user` | `assistant` | `other_role` | `none_observed`). Exclude ambiguous attributions from claims about the user.
    - **Separate intention, attempt, completion, feedback, and subsequent change.** Discussion alone ≠ practice; practice alone ≠ improvement; another person's reply ≠ proof of the user's learning.
    - **Capture both work and non-work** (`domain`: `work` | `non_work` | `mixed`), failures, abandoned threads, and **negative/self-undermining behaviors** (`payoff_mechanism`: `relief_escape`, `control_illusion`, `conflict_avoidance`, `self_protection`, `obligation_creation`, `progress`, `enjoyment`, `social_approval`, `unknown`).

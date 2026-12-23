@@ -1840,6 +1840,7 @@ def cmd_read(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"State file not found: {state_path}")
     threads_by_key = {(th.platform, th.thread_id): th for th in res.threads}
 
+    state["read_inputs"] = [str(p) for p in (input_list if state_path.exists() else [args.bundle])]
     result = read_sample_chunk(
         state=state,
         threads_by_key=threads_by_key,
@@ -2533,6 +2534,96 @@ def verify_report(
             "distinct_scenes_cited": len({sid for _, sid in referenced_scenes}),
         },
     }
+
+
+def _quote_form(text: str) -> str:
+    """A passage as it is compared with a quote: _match_form without Markdown emphasis, each run of spaces one space."""
+    return re.sub(r"\s+", " ", re.sub(r"[*_`]", "", _match_form(text))).strip()
+
+
+def quote_in_message(quote: str, message: str) -> bool:
+    """A quote IS in a message when its words stand there in this order without a break; '...' or '…' may stand for
+    words left out between two parts, each long enough to be recognised."""
+    said = _quote_form(message)
+    form = _quote_form(quote).strip("\"' ")
+    whole = form.rstrip(".!?。 ")
+    if whole and whole in said:
+        return True
+    parts = [p.strip() for p in re.split(r"\[?(?:\.{3,}|…)\]?", form) if p.strip()]
+    if len(parts) < 2 or any(len(p) < 6 for p in parts):
+        return False
+    at = 0
+    for part in parts:
+        found = said.find(part.rstrip(".!?。 "), at)
+        if found < 0:
+            return False
+        at = found + len(part.rstrip(".!?。 "))
+    return True
+
+
+def check_quotes(
+    state: Dict[str, Any],
+    episodes: List[Dict[str, Any]],
+    ir: Dict[str, Any],
+    inputs: Optional[Sequence[str]] = None,
+) -> Tuple[Dict[str, bool], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Look up each quote from an AI conversation in the conversation it is said to come from.
+
+    Returns ({scene_id: True for a quote found there}, errors, warnings). A quote that is not there is an error. A quote
+    whose conversation cannot be opened (Method B, or the export is gone) is a warning, and the report says so."""
+    if state.get("method", "A_EXPORT") != "A_EXPORT":
+        return {}, [], []
+    manifest = {m["sample_id"]: m for m in state.get("manifest") or [] if isinstance(m, dict) and m.get("sample_id")}
+    claims: List[Tuple[str, str, Any, str]] = []  # (scene_id, path, sample_id, quote)
+    sample_of = {}
+    for idx, ep in enumerate(episodes):
+        if _episode_source(ep) == "ai_chat" and ep.get("sample_id") in manifest:
+            sample_of[ep.get("scene_id")] = ep["sample_id"]
+            if _is_non_empty_str(ep.get("quote_verified")):
+                claims.append((ep.get("scene_id"), f"episodes[{idx}].quote_verified", ep["sample_id"], ep["quote_verified"]))
+    for idx, opt in enumerate(ir.get("options") or [] if isinstance(ir, dict) else []):
+        self_img = opt.get("self_image") if isinstance(opt, dict) else None
+        if isinstance(self_img, dict) and _is_non_empty_str(self_img.get("user_words")) and self_img.get("source") in sample_of:
+            claims.append((self_img["source"], f"options[{idx}].self_image.user_words", sample_of[self_img["source"]], self_img["user_words"]))
+    if not claims:
+        return {}, [], []
+
+    paths = [str(p) for p in (inputs or state.get("read_inputs") or state.get("inputs") or []) if Path(p).exists()]
+    period = state.get("period") or {}
+    tz = resolve_timezone(period.get("tz") or "UTC")
+    threads = {(th.platform, th.thread_id): th for th in load_inputs(paths, tz=tz).threads} if paths else {}
+    p_start, p_end = review_period(state, episodes)
+    _, cutoff_utc, _ = make_period_bounds(p_start, p_end, period.get("cutoff"), tz)
+
+    found: Dict[str, bool] = {}
+    errors: List[Dict[str, Any]] = []
+    unchecked: List[str] = []
+    for scene_id, path, sample_id, quote in claims:
+        entry = manifest[sample_id]
+        th = threads.get((entry.get("platform"), entry.get("thread_id")))
+        if th is None:
+            unchecked.append(path)
+            continue
+        about_self = not path.startswith("episodes")  # user_words are the user's own, never the assistant's
+        said = [
+            m.text for m in th.messages
+            if (parse_timestamp(m.timestamp) or cutoff_utc) <= cutoff_utc and (m.role in ("user", "note") or not about_self)
+        ]
+        if any(quote_in_message(quote, text) for text in said):
+            if not about_self:
+                found[scene_id] = True
+        else:
+            errors.append({
+                "code": "QUOTE_NOT_IN_CONVERSATION",
+                "path": path,
+                "message": f"These words of scene '{scene_id}' are not in conversation {sample_id}{' as the user wrote it' if about_self else ''}. Copy the words as they stand there (… may mark words left out), or set the quote to null.",
+            })
+    warnings = [{
+        "code": "QUOTES_NOT_CHECKED",
+        "path": ", ".join(unchecked[:5]) + (", …" if len(unchecked) > 5 else ""),
+        "message": f"{len(unchecked)} quote(s) could not be compared with the original, and the report says so beside them. Give the export (or ices_bundle.json) with --inputs to check them.",
+    }] if unchecked else []
+    return found, errors, warnings
 
 
 class _ReadableHTML(HTMLParser):
@@ -3335,7 +3426,7 @@ def _scene_card_places(ir: Dict[str, Any]) -> Dict[Any, str]:
 
 
 def _scene_card_html(sid: str, ep_by_id: Dict[str, Dict[str, Any]], manifest_by_id: Dict[str, Dict[str, Any]], is_ko: bool) -> str:
-    """A scene card IS the scene's pill, source, behaviour, observed feedback and verified quote, anchored 'card-<id>'."""
+    """A scene card IS the scene's pill, source, behaviour, observed feedback and quote, anchored 'card-<id>'."""
     ep = ep_by_id[sid]
     samp = manifest_by_id.get(ep.get("sample_id", ""), {})
     plat = _source_label(ep, samp, is_ko, "source")
@@ -3377,7 +3468,9 @@ def render_report_html(
     state: Dict[str, Any],
     episodes: List[Dict[str, Any]],
     ir: Dict[str, Any],
+    quotes_found: Optional[Dict[str, bool]] = None,
 ) -> str:
+    """Render the report. quotes_found holds the scenes whose quote check_quotes() found in the conversation."""
     lang = str(ir.get("language") or "ko").lower()
     is_ko = lang.startswith("ko")
     period = state.get("period") or {}
@@ -3697,13 +3790,17 @@ def render_report_html(
         ep = ep_by_id[sid]
         samp = manifest_by_id.get(ep.get("sample_id", ""), {})
         attr = ep.get("attribution") or {}
+        if (quotes_found or {}).get(sid):
+            quote_note = "대화 원문에 있음" if is_ko else "found in the conversation"
+        else:
+            quote_note = "엔진이 원문과 대조하지 않음" if is_ko else "not compared with the original by the engine"
         scene_idx_rows.append(
             f'<tr id="scene-{_esc(sid)}">'
             f'<td><code>{_esc(sid)}</code><br><span class="small-muted">{_esc(ep.get("date", ""))}</span></td>'
             f'<td>{_esc(_source_label(ep, samp, is_ko, "-"))} / <code>{_esc(ep.get("sample_id") or "-")}</code><br>'
             f'<span class="small-muted">{_esc(ep.get("source_note") or samp.get("title", "")[:48])}</span></td>'
             f'<td>{_esc(ep.get("rehearsed_behavior", ""))}'
-            f'{("<div class=small-muted>Quote: " + _esc(ep["quote_verified"]) + "</div>") if ep.get("quote_verified") else ""}</td>'
+            f'{("<div class=small-muted>“" + _esc(ep["quote_verified"]) + "” (" + quote_note + ")</div>") if ep.get("quote_verified") else ""}</td>'
             f'<td class="small-muted">{_esc(ep.get("evidence_status", ""))}<br>acted:{_esc(attr.get("who_acted", "-"))}</td>'
             f'</tr>'
         )
@@ -3834,7 +3931,7 @@ def render_report_html(
               <tr>
                 <th>{"장면 ID / 날짜" if is_ko else "Scene ID / Date"}</th>
                 <th>{"플랫폼 / 표본" if is_ko else "Platform / Sample"}</th>
-                <th>{"관찰된 행동 및 검증 인용" if is_ko else "Behavior & Verified Quote"}</th>
+                <th>{"관찰된 행동과 인용" if is_ko else "Behavior & Quote"}</th>
                 <th>{"증거 상태 / 귀속" if is_ko else "Evidence / Actor"}</th>
               </tr>
             </thead>
@@ -3868,6 +3965,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if ep_errs:
         result["errors"] = ep_errs + result["errors"]
         result["ok"] = False
+    _, quote_errs, quote_warns = check_quotes(state, episodes, ir, args.inputs)
+    result["errors"].extend(quote_errs)
+    result["warnings"].extend(quote_warns)
+    result["ok"] = result["ok"] and not quote_errs
 
     if args.html:
         html_path = Path(args.html)
@@ -3897,6 +3998,11 @@ def cmd_build(args: argparse.Namespace) -> int:
     if ep_errs:
         vrep["errors"] = ep_errs + vrep["errors"]
         vrep["ok"] = False
+    quotes_found, quote_errs, quote_warns = check_quotes(state, episodes, ir, args.inputs)
+    vrep["errors"].extend(quote_errs)
+    vrep["warnings"].extend(quote_warns)
+    vrep["ok"] = vrep["ok"] and not quote_errs
+    vrep["stats"]["quotes_found_in_conversations"] = len(quotes_found)
 
     if not vrep["ok"]:
         print(json.dumps({
@@ -3906,7 +4012,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         }, ensure_ascii=False, indent=2))
         return 2
 
-    rendered = render_report_html(state, episodes, ir)
+    rendered = render_report_html(state, episodes, ir, quotes_found)
 
     html_errs = verify_html_offline(rendered, redact_terms=redact_terms)
     if html_errs:
@@ -3991,6 +4097,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_ver.add_argument("--state", required=True)
     sp_ver.add_argument("--episodes", required=True)
     sp_ver.add_argument("--ir", required=True)
+    sp_ver.add_argument("--inputs", nargs="*", default=None, help="Exports or bundle to compare the quotes with (default: those read)")
     sp_ver.add_argument("--redact", default=None, help="Optional redaction map/list file (JSON or lines)")
     sp_ver.add_argument("--redact-term", action="append", default=None, help="Additional forbidden term (repeatable)")
     sp_ver.add_argument("--html", default=None, help="Optional HTML file to check for offline integrity & PII")
@@ -4001,6 +4108,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_bld.add_argument("--episodes", required=True)
     sp_bld.add_argument("--ir", required=True)
     sp_bld.add_argument("--out", default=None, help="Output file (default: report_<year>.html)")
+    sp_bld.add_argument("--inputs", nargs="*", default=None, help="Exports or bundle to compare the quotes with (default: those read)")
     sp_bld.add_argument("--redact", default=None, help="Optional redaction map/list file (JSON or lines)")
     sp_bld.add_argument("--redact-term", action="append", default=None, help="Additional forbidden term (repeatable)")
     sp_bld.set_defaults(func=cmd_build)
