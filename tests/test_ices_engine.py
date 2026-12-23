@@ -1336,21 +1336,21 @@ class TestIcesEnginePhase4E2E(unittest.TestCase):
                 "attribution": {"who_proposed": "user", "who_acted": "user", "user_response": "accepted"},
                 "rehearsed_behavior": "기획서 대신 에디터 단축키를 3시간 수정함",
                 "observed_feedback": "기획서 다음 주로 연기", "payoff_mechanism": "relief_escape",
-                "evidence_status": "observed_outcome", "quote_verified": "오늘도 본문 대신 설정 파일만 3시간 다듬다 끝났네.",
+                "evidence_status": "observed_outcome", "quote_verified": "Another day gone: three hours polishing config files instead of writing.",
             },
             {
                 "scene_id": "E-2", "sample_id": sid_by_tid["demo-cl-1"], "date": "2026-09-12", "domain": "work",
                 "attribution": {"who_proposed": "user", "who_acted": "user", "user_response": "accepted"},
                 "rehearsed_behavior": "거친 초안을 먼저 공유해 피드백 확보",
                 "observed_feedback": "3일 만에 핵심 장 완성", "payoff_mechanism": "progress",
-                "evidence_status": "observed_outcome", "quote_verified": "초안 피드백 받아서 3일 만에 핵심 장을 끝냈다!",
+                "evidence_status": "observed_outcome", "quote_verified": "Got feedback on the draft and finished the key chapter in three days!",
             },
             {
                 "scene_id": "E-3", "sample_id": gem_sids[0], "date": "2026-11-02", "domain": "non_work",
                 "attribution": {"who_proposed": "user", "who_acted": "user", "user_response": "accepted"},
                 "rehearsed_behavior": "계획표 없이 가족과 산책",
                 "observed_feedback": "머리가 맑아짐", "payoff_mechanism": "enjoyment",
-                "evidence_status": "observed_outcome", "quote_verified": "주말에 계획표 없이 가족과 산책했는데 머리가 맑아졌다",
+                "evidence_status": "observed_outcome", "quote_verified": "Went for a walk with my family this weekend with no plan at all, and my head feels clear",
             },
         ]
         ep_p.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in episodes) + "\n", encoding="utf-8")
@@ -1388,7 +1388,7 @@ class TestIcesEnginePhase4E2E(unittest.TestCase):
                 "why_care": "3월의 지연을 9월 방식으로 전환.",
                 "next_time_move": {"trigger": "설정 창을 열고 싶을 때", "observable_action": "15분 초안부터 작성", "first_action": "초안 맨 위에 날짜를 적음", "before_after": "Before: 튜닝 / After: [가상] 3문단 초안"},
                 "seed_scene": {"scene_id": "E-2", "note": "9월에 초안을 먼저 공유함."},
-                "self_image": {"user_words": "오늘도 본문 대신 설정 파일만 3시간 다듬다 끝났네.", "source": "E-1", "candidate_endings": ["본문 대신 설정 파일만 다듬다 끝난다"]},
+                "self_image": {"user_words": "Another day gone: three hours polishing config files instead of writing.", "source": "E-1", "candidate_endings": ["본문 대신 설정 파일만 다듬다 끝난다"]},
                 "sustainability": {"effort_at_cue": "막막한 순간에 15분을 버팀", "occasions_in_record": "장면 3개 중 2개"},
                 "practice_mechanism": "불편함을 회피하지 않는 판단 연습.",
                 "what_to_watch": {"early_sign": "주 2회 착수", "a_miss_means": "한 번 놓친 것은 그날 하루의 일", "cannot_prove": "최종 품질", "stop_or_adjust_rule": "2주 뒤 5분으로 축소"},

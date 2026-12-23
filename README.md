@@ -1,163 +1,171 @@
 # expert-gap-review · 2026 Year in Review (ICES v1.3.0)
 
-내가 **실제로 되어 가던 전문가**와 **되고 싶었던 전문가**를 한 해의 기록에서 찾아 나란히 놓고, 둘이 만난 곳과 어긋난 곳을 보는 한 해 회고(year in review) 스킬입니다. **Gemini · ChatGPT · Claude** 어디서나 작동합니다.
+A year-in-review skill that looks through your records of the year for two people: **the expert you were actually becoming** and **the expert you wanted to become**. It sets them side by side and shows where they met and where they came apart. Works with **Claude, ChatGPT and Gemini**.
 
-- **가치중립적 전문성 모델:** 유익한 성장뿐 아니라 **미루기, 회피, 합리화, 생산적 회피(부차적 최적화), 불필요한 의무 생성** 같은 부정적·자기방해적 전문성까지 *실제 되어가던 모습*과 *되고 싶었던 모습* 양쪽에서 균형 있게 다룹니다.
-- **결정론적 엔진 + 질적 코칭 분리:** `scripts/ices_engine.py`가 `.zip` 파싱·층화 표집·완독 추적·익명화 검사·오프라인 SVG/HTML 빌드를 처리하고, LLM은 해석·대화형 검증(`Experience`)·실전 실험 설계에 집중합니다.
-- **네트워크를 쓰지 않는 엔진 & 오프라인 HTML:** 외부 파이썬 패키지 0개, 네트워크 통신 모듈 0개, 외부 CDN/폰트 요청 0건. 보고서 내 모든 도식은 순수 인라인 SVG로 그려지며, Obsidian·Markdown용 Mermaid 소스가 접이식으로 함께 제공됩니다.
+- **A value-neutral view of expertise.** It covers growth, and it also covers what we get good at without meaning to: procrastination, avoidance, rationalizing, productive procrastination (polishing side tasks), and taking on obligations nobody needed. It looks for both kinds in what you practiced *and* in what you wanted.
+- **A deterministic engine, with the judgment left to the conversation.** `scripts/ices_engine.py` parses the `.zip` files, draws a stratified sample, tracks what was read in full, checks for names you want kept out, and builds the offline HTML report. The AI does the interpreting, checks its reading with you before writing anything, and helps you design one thing to try.
+- **An engine that never uses the network, and an offline HTML report.** No external Python packages, no networking modules, no CDN or web-font requests. Every figure in the report is inline SVG, and the diagrams come with copyable Mermaid source for Obsidian or Markdown.
+
+See what you get: download [`examples/demo_report_2026.html`](examples/demo_report_2026.html) and open it in a browser. It was built from the made-up conversations in `examples/`.
 
 ---
 
-## 설치 (Claude Code)
+## Install (Claude Code)
 
-개인 스킬 폴더에 저장소를 받습니다.
+Clone the repository into your personal skills folder:
 
 ```bash
 git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-gap-review
 ```
 
-세션을 새로 열거나 `/reload-skills`를 실행한 뒤, `/expert-gap-review`나 *"2026년 회고해 줘"*로 시작합니다. 엔진은 Python 3.9 이상이면 되고, 따로 설치할 패키지는 없습니다. 다른 환경은 아래를 보세요.
+Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *"Let's do my 2026 year in review."* The engine needs Python 3.9 or later and nothing else. For other setups, see below.
 
 ---
 
-## 플랫폼별 30초 시작하기
+## Quick start by platform
 
-### 1. Claude (웹/앱 Skills · Claude Code)
-- **Claude 웹/앱:** 이 패키지 `.zip`을 Skills에 업로드(또는 채팅에 `SKILL.md` + `scripts/ices_engine.py` 첨부)한 뒤 *"2026년 회고 시작하자"*라고 입력하세요.
-- **Claude Code (로컬):** 압축을 푼 `expert-gap-review/` 폴더를 스킬 디렉터리(`.claude/skills/expert-gap-review/`)에 두고 *"2026년 회고해 줘"*라고 실행하세요.
+### 1. Claude (web, desktop, Claude Code)
+- **Claude on the web or desktop:** zip the `expert-gap-review/` folder and upload it under Skills, then type *"Let's do my 2026 year in review."* If you used GitHub's **Download ZIP**, rename the unzipped folder from `expert-gap-review-main` to `expert-gap-review` and zip it again first. You can also skip the install and attach `SKILL.md` and `scripts/ices_engine.py` to a chat.
+- **Claude Code:** see [Install](#install-claude-code).
 
-### 2. ChatGPT (웹 채팅 · Custom GPT · Projects · Codex CLI)
-- **Custom GPT / 프로젝트:** `SKILL.md` 내용을 지침(Instructions)에 붙여 넣고, `scripts/ices_engine.py`를 지식 파일(Knowledge)로 올린 뒤 **Code Interpreter(코드 인터프리터)**를 켜세요.
-- **일반 웹 채팅:** 새 채팅에 `SKILL.md`, `scripts/ices_engine.py`, 그리고 원한다면 대화 내보내기 `.zip`을 함께 올려 *"SKILL.md 절차대로 2026년 회고를 진행해 줘"*라고 입력하세요.
-- **Codex CLI:** 로컬 스킬 폴더에 `expert-gap-review/`를 배치해 실행합니다.
+### 2. ChatGPT (chat, custom GPT, Projects, Codex CLI)
+- **Custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
+- **Ordinary chat:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my 2026 year in review."*
+- **Codex CLI:** put the `expert-gap-review/` folder in your local skills folder.
 
-### 3. Gemini (웹 채팅 · Gem · Gemini CLI)
-- **Gem / 웹 채팅:** `SKILL.md`를 지침으로 등록하고 `scripts/ices_engine.py`를 첨부하세요.
-  - 웹 채팅에서 파이썬 실행이 제한되거나 Google Takeout `.zip` 용량이 크다면, PC에서 아래 한 줄로 경량 번들을 먼저 만든 뒤 `ices_bundle.json`과 `SKILL.md`만 올려 바로 진행할 수 있습니다.
+### 3. Gemini (chat, Gem, Gemini CLI)
+- **Gem or chat:** use `SKILL.md` as the instructions and attach `scripts/ices_engine.py`.
+  - If the chat can't run Python, or your Google Takeout `.zip` is too large, make a small bundle on your computer first. Then upload only `ices_bundle.json` and `SKILL.md`:
   ```bash
-  python scripts/ices_engine.py prepare takeout.zip --out ices_bundle.json --max-sample 20
+  python scripts/ices_engine.py prepare takeout.zip --out ices_bundle.json --tz America/New_York --max-sample 20
   ```
-- **Gemini CLI:** 로컬 폴더에서 직접 `SKILL.md`와 `scripts/ices_engine.py`를 사용합니다.
+  Replace `America/New_York` with your own time zone. Without `--tz` the engine assumes `Asia/Seoul`.
+- **Gemini CLI:** use `SKILL.md` and `scripts/ices_engine.py` straight from the local folder.
 
 ---
 
-## 내보내기(`.zip`) vs 간편 모드 선택
+## Full export or quick start
 
-회고를 시작하면 AI가 먼저 방식을 묻습니다.
-- **A. 전체 데이터 내보내기(`.zip`) 사용 (권장):** Gemini(Google Takeout), ChatGPT, Claude에서 받은 `.zip` 파일을 압축 풀지 않고 그대로 올립니다. 여러 플랫폼 `.zip`을 함께 넣어도 됩니다. *(상세 경로는 `references/export-guide.md` 참고)*
-- **B. 현재 기록으로 바로 시작:** 내보내기 없이 현재 서비스의 검색·기록만으로 진행합니다. 빠진 구간은 보고서에 투명하게 표시됩니다.
-- **어느 쪽이든 Gmail과 Google Calendar도 함께 봅니다:** AI가 두 서비스를 읽을 수 있으면 무엇을 읽을지 말하고 읽습니다. 읽을 수 없으면 캘린더(와 보낸 메일)를 열어 달마다 한 가지에서 세 가지를 짚어 달라고 직접 묻습니다.
-
----
-
-## 돌리기 전에 알아 둘 것
-
-- **AI 서비스는 기록을 읽습니다.** 엔진은 네트워크를 쓰지 않지만, 회고를 진행하는 AI 서비스(Claude, ChatGPT, Gemini)는 표집한 대화와 연결한 메일, 캘린더의 내용을 읽습니다.
-- **결과물에는 실제 이름과 인용이 들어갑니다.** 상태 파일(`ices_state.json`), 장면 파일(`episodes.jsonl`), `report_ir.json`, 보고서 HTML이 모두 그렇습니다. 보고서는 혼자 보는 것을 전제로 합니다. 나누려면 이름을 역할로 바꿔 쓰게 하고, `--redact`에 그 이름들을 넣어 빌드하세요. 이름이 하나라도 남아 있으면 엔진이 보고서를 만들지 않습니다.
-- **결과물을 저장소에 올리지 마세요.** 이 폴더 안에서 돌리면 `.gitignore`가 막아 주지만, 다른 폴더에서 돌리면 막지 못합니다.
+The review begins by asking how you want to work.
+- **A. Use a full data export (`.zip`), recommended.** Upload the `.zip` from Claude, ChatGPT or Gemini (Google Takeout) without unzipping it. You can add exports from several services together. *(Step-by-step instructions: [`references/export-guide.md`](references/export-guide.md))*
+- **B. Start now with the history at hand.** No export: the AI uses the search and history features of the service you are in. Whatever it could not see is listed in the report.
+- **C. Leave the AI conversations out.** The review rests on your mail, calendar, notes or other files.
+- **Whichever you choose, it also looks at Gmail and Google Calendar.** If the AI can read them, it says what it will read and then reads it. If it can't, it asks you to open your calendar (and your sent mail, if you like) and name one to three things for each month.
 
 ---
 
-## 1분 데모 테스트 (본인 PC에서 엔진 검증)
+## Before you run it
+
+- **The AI service reads your records.** The engine never uses the network, but the service running the review (Claude, ChatGPT or Gemini) reads the sampled conversations and any mail and calendar you connect.
+- **The output holds real names and quotes.** That goes for the state file (`ices_state.json`), the scene file (`episodes.jsonl`), `report_ir.json` and the HTML report. The report is written for you alone. To share it, ask for people to be called by their roles, and pass the names to `--redact` when building: if any of them is still in the text, the engine refuses to build the report.
+- **Don't commit the output.** `.gitignore` keeps it out if you run the review inside this folder, but not if you run it somewhere else.
+
+---
+
+## Languages
+
+The review talks to you in your language and writes the report in it. The engine's own labels (section titles, badges) come in English and Korean; a report in any other language keeps them in English.
+
+---
+
+## Try the engine in a minute
 
 ```bash
-# 1) 동봉된 3대 플랫폼 합성 내보내기 점검 (압축을 푼 폴더)
+# 1) Inspect the three made-up exports that come with the skill (unzipped folders)
 python scripts/ices_engine.py inspect \
   examples/demo_chatgpt_export \
   examples/demo_claude_export \
   examples/demo_gemini_takeout \
-  --cutoff 2026-12-20 --tz Asia/Seoul
+  --cutoff 2026-12-20 --tz UTC
 
-# 2) 전체 단위·통합·E2E 테스트 실행 (32개 테스트)
+# 2) Run all 32 unit, integration and end-to-end tests
 python tests/test_ices_engine.py
 ```
 
-동봉된 `examples/demo_report_2026.html`을 브라우저로 열면 최종 오프라인 보고서(인라인 SVG 7종 + 접이식 Mermaid 복사 블록 + 모바일 반응형 매트릭스 + 자동 집계 부록)의 완성 형태를 미리 확인할 수 있습니다.
-
 ---
 
-## 패키지 구조
+## What's in the package
 
 ```text
 expert-gap-review/
-├── SKILL.md                       # 3대 플랫폼 공용 코어 지침 (단독으로도 동작)
-├── README.md                      # 설치와 플랫폼별 시작 가이드
+├── SKILL.md                       # Core instructions for all three platforms (works on its own)
+├── README.md                      # Installation and quick start
 ├── LICENSE                        # Personal and Nonprofit Use License
-├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
+├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
-│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.0)
+│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.0)
 ├── references/
-│   ├── export-guide.md            # Gemini·ChatGPT·Claude .zip 내보내기 가이드
-│   ├── fallback-method-b.md       # 코드 실행/내보내기 없는 환경용 Method B 절차
-│   └── schemas.md                 # episodes.jsonl, report_ir.json, custom_visuals 스펙
+│   ├── export-guide.md            # How to export your data from Gemini, ChatGPT and Claude
+│   ├── fallback-method-b.md       # Procedure when there is no export or no code execution
+│   └── schemas.md                 # Format of episodes.jsonl, report_ir.json and custom_visuals
 ├── examples/
-│   ├── demo_chatgpt_export/       # ChatGPT 합성 내보내기 (압축을 푼 폴더)
-│   ├── demo_claude_export/        # Claude 합성 내보내기 (projects.json 포함)
-│   ├── demo_gemini_takeout/       # Gemini Takeout 합성 내보내기 (한/영 혼합)
-│   └── demo_report_2026.html      # 엔진이 렌더링한 완성 샘플 리포트
+│   ├── demo_chatgpt_export/       # Made-up ChatGPT export (unzipped folder)
+│   ├── demo_claude_export/        # Made-up Claude export (with projects.json)
+│   ├── demo_gemini_takeout/       # Made-up Gemini Takeout export
+│   └── demo_report_2026.html      # Report built by the engine from the three exports above
 └── tests/
-    └── test_ices_engine.py        # 32개 자동 검증 테스트 스위트
+    └── test_ices_engine.py        # 32 automated tests
 ```
 
 ---
 
-## 라이선스
+## License
 
-Personal and Nonprofit Use License입니다. 개인은 누구나 목적과 상관없이(공부, 취미, 자기 일이나 직업) 받아서 설치하고, 쓰고, 고칠 수 있습니다. 비영리 교육·연구 기관과 비영리 스터디 모임은 내부에서 비영리 목적으로 쓰고 고칠 수 있으며, 구성원에게 설치해 줄 수 있습니다. 판매, 유료 제품·서비스·강의·교육에 넣기, 남을 대신해 서비스로 돌리기, 영리 회사 차원의 배포(여러 직원에게 설치, 사내 도구에 넣기), 그 밖의 재배포는 저작권자의 사전 서면 허락이 필요합니다. 직원이 자기 일에 쓰는 것은 개인 사용입니다.
+Personal and Nonprofit Use License. Any individual may download, install, use and modify this skill for any purpose, including study, hobbies and their own work or job. Nonprofit educational and research institutions and noncommercial study groups may use and modify it internally for noncommercial purposes and install it for their own members. Selling it, including it in a paid product, service, course or training, running it for others as a service, deploying it across a for-profit organization (installing it for multiple employees or building it into an internal tool), and any other redistribution need prior written permission from the copyright holder. An employee using it for their own work counts as personal use.
 
-스킬을 돌려 나온 결과물(장면 파일, 분석, 회고 보고서)과 그 안에 들어간 양식에는 저작권자가 권리를 주장하지 않으므로 자유롭게 쓰고 나눌 수 있습니다. 다만 결과물 속 원문 인용처럼 남의 자료에는 이 라이선스가 권리를 주지 않습니다.
+The copyright holder claims no rights in what you create by running the skill (scene files, analyses, review reports), including any templates that appear in it, so you may use and share that freely. The license gives no rights in other people's material, such as quotations in your output.
 
-이 요약이 아니라 [`LICENSE`](LICENSE) 원문이 효력을 가집니다. 허락 요청은 `LICENSE`에 적힌 연락처로 보냅니다.
+The [`LICENSE`](LICENSE) text governs, not this summary. Send requests for permission to the contact listed there.
 
 ---
 
-## 변경 내역
+## Changelog
 
 ### v1.3.0 (2026-12-22)
-AI와 나눈 대화만이 아니라 한 해 전체를 돌아보도록, 대화 밖의 기록을 읽는 단계를 넣었습니다.
-- 어느 방식(A, B, C)을 고르든 Gmail과 Google Calendar에서 올해의 기록을 가져옵니다. 캘린더는 기간 안의 항목 전부를, 메일은 사용자가 보낸 메일의 목록과 대화에서 찾은 장면 주변의 스레드를 읽습니다.
-- 에이전트가 두 서비스를 읽을 방법이 없으면 말없이 건너뛰지 않고 사용자에게 직접 묻습니다. 캘린더와 보낸 메일을 열어 달마다 한 가지에서 세 가지를 짚어 달라고 합니다.
-- 거기서 나온 것도 날짜가 있는 장면으로 적습니다(`source`: `calendar`, `mail`, `user_account`, `other_record`, 그리고 어떻게 알게 되었는지 적는 `source_note`). 엔진은 이런 장면에 표집된 대화를 요구하지 않고, 보고서에 출처를 표시합니다.
-- 캘린더 항목은 계획이지 일어난 일이 아니고, 다른 사람이 쓴 메일은 그 사람의 말입니다. 항목이나 메일의 수를 사용자에 대한 수치로 쓰지 않습니다.
-- 테스트가 31개에서 32개로 늘었습니다.
-- 실제 Gmail과 Google Calendar로 한 번 시험한 뒤(2026-12-22) 읽는 방법을 고쳤습니다. 캘린더는 두세 달씩 가져와 항목마다 한 줄(날짜, 시간, 제목, 만든 사람)만 남깁니다. 매주 있던 일정이 빠지거나 항목이 없는 기간이 있으면 그 날짜의 메일을 읽습니다. 사용자가 여러 사람에게 보낸 메일에 온 답장도 목록으로 봅니다. 예약 페이지가 만든 항목과 메일, 몇 분 사이에 같은 제목으로 나간 여러 통의 메일은 따로 셉니다.
-- 패키지 안에 `.zip` 파일을 두지 않습니다(2026-12-22). 스킬을 올리는 화면이 "Zip cannot contain nested zip files"라며 받지 않아서, `examples/`의 합성 내보내기 세 개를 압축을 푼 폴더로 바꿨습니다. 내용은 같고, 엔진은 폴더도 `.zip`과 똑같이 읽습니다. 테스트 하나가 패키지에 압축 파일이 없는지 확인합니다.
-- 스킬 이름을 `year-in-review-ices`에서 `expert-gap-review`로 바꿨습니다(2026-12-22). 하는 일은 같습니다.
-- 공개를 위해 `LICENSE`와 `.gitignore`를 넣고, README에 설치, 돌리기 전에 알아 둘 것, 라이선스를 더했습니다(2026-12-22).
+The review now reads records outside the AI conversations, so that it looks back on the whole year.
+- Whichever route you choose (A, B or C), it draws on this year's Gmail and Google Calendar. From the calendar it reads every entry in the period; from mail, the list of what you sent and the threads around scenes found in the conversations.
+- If the AI can't read the two services, it asks you directly instead of skipping them silently: open your calendar and sent mail, and name one to three things for each month.
+- What comes from there is also recorded as dated scenes (`source`: `calendar`, `mail`, `user_account`, `other_record`, plus a `source_note` saying how it is known). The engine doesn't ask for a sampled conversation behind such a scene, and the report shows its source.
+- A calendar entry is a plan, not proof that something happened, and a mail someone else wrote is that person's words. The number of entries or mails is never used as a measure of you.
+- After a trial with real Gmail and Google Calendar data (2026-12-22), the way they are read was refined. The calendar is fetched two or three months at a time and kept as one line per entry (date, time, title, who made it). Where a weekly entry goes missing or a stretch is empty, the mail of those days is read. Replies to mail you sent to many people are listed too. Entries and mails created by a booking page, and runs of mail with one subject sent within minutes, are counted separately.
+- The package no longer contains `.zip` files (2026-12-22). The skill upload page rejects them ("Zip cannot contain nested zip files"), so the three exports in `examples/` are now unzipped folders. The engine reads a folder exactly as it reads a `.zip`. A test checks that the package holds no archives.
+- The skill was renamed from `year-in-review-ices` to `expert-gap-review` (2026-12-22). What it does is unchanged.
+- Prepared for publication (2026-12-23): `LICENSE` and `.gitignore` added; the README, the export guide and the demo are now in English, and the demo report is built from the demo exports themselves.
+- 32 tests, up from 31.
 
 ### v1.2.1 (2026-12-22)
-확인 메시지에 답을 받은 뒤 보고서까지 만든 첫 실제 실행에서 드러난 문제를 고쳤습니다.
-- 1인칭으로 쓴 요청이 시험용 프롬프트나 예제 과제일 수 있습니다. 바람이나 일 밖의 삶으로 적기 전에 그 세션의 앞뒤를 읽습니다.
-- 에이전트 세션 로그를 "처음부터 끝까지 읽는다"는 것이 무엇을 읽는 것인지 적었습니다. 에이전트가 일하는 사이 사용자가 입력한 말은 로그에 따로 남으므로, 읽을 때와 셀 때 함께 봅니다.
-- 수를 세기 전에 무엇을 셀지(어느 세션인지, 무엇을 사용자가 입력한 메시지로 볼지)를 먼저 정합니다.
-- 장면 기록은 사용자가 쓰는 언어로 적고, 확인 메시지의 답이 다른 언어로 오면 보고서를 만들기 전에 그 언어로 다시 적습니다.
-- 오프닝 장면과 일 밖의 삶을 쓴 글에서 빈 줄은 문단을 나눕니다. 보고서 끝 카드의 표시 문구를 높임말로 고쳤습니다.
-- 테스트가 30개에서 31개로 늘었습니다.
+Fixes from the first real run that went all the way from the check message to the report.
+- A request written in the first person may be a test prompt or a sample task. Before it is recorded as a wish or as life outside work, the session around it is read.
+- It now says what "read from beginning to end" means for an agent's session log. What the user typed while the agent was working is kept separately in such logs, and it is included when reading and counting.
+- Before anything is counted, what to count is fixed first: which sessions, and what qualifies as a message the user typed.
+- Scenes are recorded in the user's language. If the reply to the check message comes in another language, they are rewritten in that language before the report is built.
+- A blank line in the opening scene or in the life-outside-work text starts a new paragraph. The wording on the report's closing card was made more polite in Korean.
+- 31 tests, up from 30.
 
 ### v1.2.0 (2026-12-21)
-회고를 읽은 사람이 자기 한 해에서 미처 보지 못한 것을 보고 영감이 넘치게 되는 것을 스킬의 목적에 적고, 거기에 이르는 길목을 고쳤습니다.
-- 확인 단계에서 무엇이 뜻밖이었고 지금 무엇이 가장 중요한지를 묻습니다. 그 답이 보고서의 중심이 됩니다. 좋은 면과 나쁜 면이 함께 있는 후보에는 두 가지 해석을 붙입니다. 이름을 가릴지 묻는 질문은 뺐고, 보고서를 다른 사람과 나누겠다고 할 때만 묻습니다.
-- 확인 단계에 사용자가 한 말은 통째로, 사용자가 한 말이라는 표시와 함께 발견과 대안에도 들어갑니다. 보고서는 그 말에 원인을 덧붙이지 않고, "판단하지 않는다"로 닫는 대신 질문을 싣습니다.
-- 답을 받은 뒤 보고서를 쓰기 전에 기록을 한 번 더 봅니다. 답이 가리키는 세션 한두 개를 끝까지 읽습니다. 수를 세는 것은 많아야 한 번입니다.
-- 발견을 적는 자리(`key_findings`, 많아야 세 개)가 오프닝 장면과 추천 실험 사이에 생겼습니다. 발견 하나는 날짜가 있는 장면 두 개나 전체 기록에서 센 수치 하나에 기댑니다. 오프닝 장면에 두 장면을 나란히 놓을 수 있습니다(`paired_scene_id`).
-- 추천 규칙을 바꿨습니다. 사용자가 가장 중요하다고 한 것에 답하고, 이미 해 본 장면이 있으며, 같은 상황이 되풀이된 대안을 추천합니다. 행동 한 번이 사용자의 말을 반박해야 한다는 검사, 그 검사를 통과해야 빈칸에 넣을 말을 제안하던 규칙, 가장 덜 힘든 것을 고르던 순위는 뺐습니다. 두 척도(자기 이미지가 좋아지는가, 계속할 수 있는가)는 전과 같이 따로 봅니다.
-- 보고서는 실제 이름을 쓰고, 사용자의 말과 기록의 인용은 쓰인 언어 그대로 싣습니다. 보고서의 언어는 확인 단계에 답한 언어를 따릅니다.
-- 한 해 이야기는 목록이 아니라 달라진 점을 쓰고, 2027년 전망은 로그가 아니라 삶의 한 장면을 씁니다.
-- 화면에서는 같은 장면 카드를 한 번만 싣고 그 뒤에는 링크로 가리킵니다. 내용이 없는 표와 그림은 싣지 않습니다.
-- v1.1.0 형식의 `report_ir.json`은 그대로 빌드됩니다. 테스트가 25개에서 30개로 늘었습니다.
+The skill's purpose now states that people should come away inspired by something in their own year they had not seen before, and the steps leading there were reworked.
+- The check message asks what was unexpected and what matters most now. That answer becomes the center of the report. A candidate with a good side and a bad side carries both readings. The question about hiding names is gone; it is asked only when you say you will share the report.
+- What you say in reply to the check goes into the findings and options whole, marked as your words. The report adds no causes to it, and closes with a question instead of "this report does not judge."
+- After your reply, and before writing, the records are read once more: the one or two sessions your reply points to, from beginning to end. Counting happens at most once.
+- Findings (`key_findings`, at most three) now have a place between the opening scene and the recommended move. Each rests on two dated scenes or on one figure counted over the whole record. The opening scene can set two scenes side by side (`paired_scene_id`).
+- The rule for recommending changed. It recommends the option that answers what you said matters most, that you have done before, and whose situation keeps coming up. Dropped: the test that a single act must contradict your own words, the rule that endings could be suggested only after passing that test, and the ranking by least effort. The two scales (does your self-image improve, can you keep it up) are still judged separately.
+- The report uses real names, and quotes you and the records in the language they were written in. Its language follows your reply to the check message.
+- The year narrative describes what changed instead of listing events, and the 2027 view is a scene from your life rather than a log.
+- Each scene card is printed once and linked to afterwards. Empty tables and figures are left out.
+- A `report_ir.json` in the v1.1.0 format still builds. 30 tests, up from 25.
 
 ### v1.1.0 (2026-12-21)
-보고서의 "다음번에 할 한 가지 행동" 부분을 고쳤습니다.
-- 대안마다 "이런 상황이 오면 이렇게 한다" 형식의 계획을 하나 씁니다. 상황은 기록에 실제로 나온 것이고, 행동은 "하지 않기"가 아니라 "하기"입니다.
-- 처음 한 번의 행동과 그 뒤에 반복할 행동을 나누어 적습니다. 처음 한 번은 나 자신에 대한 생각을 흔들 만한 것으로, 반복할 행동은 계속할 수 있는 것으로 고릅니다.
-- 그 행동이 나에 대해 무엇을 말해 주는지와 그때마다 드는 노력을 따로 적습니다. 앞의 것은 사용자가 직접 쓴 말로만 채우고, 보고서는 "이것을 하면 나는 더 이상 나에 대해 ______라고 말할 수 없다."의 빈칸을 채우지 않습니다.
-- 이미 비슷하게 해 본 장면과, 한 번 놓친 것이 무엇을 뜻하지 않는지를 함께 적습니다.
-- 추천은 두 조건(나 자신에 대한 생각을 흔들 만큼 크고, 반복할 수 있을 만큼 작다)을 모두 채운 대안 가운데 그 상황에서 가장 덜 힘든 것입니다.
-- 엔진은 이 항목이 빠진 보고서를 만들지 않습니다. `report_ir.json`의 `options[]` 형식이 바뀌어서 v1.0.0 형식으로 쓴 파일은 빌드되지 않습니다. (`references/schemas.md`)
-- 확인 단계의 순서를 바꿨습니다. 해석이 갈리는 장면 하나를 먼저 보여 주고, 후보 이름은 그 뒤에 한 줄씩 보여 줍니다. 올해 중요했지만 기록에는 없는 일이 무엇인지도 한 번 묻습니다.
-- 확인 단계에 질문 하나를 더했습니다. 후보는 아니지만 기록에서 눈에 띄는 패턴이 있고, 그것이 평소의 모습인지 부담인지 기록만으로 알 수 없으면, 수치와 함께 보여 주고 어느 쪽인지 묻습니다. 많아야 하나입니다.
-- 대안이 일 밖의 삶에만 근거할 수 있습니다. (`linked_ids`에 `non_work_life`)
-- 추천 실험을 오프닝 장면 바로 아래에 미리 보여 줍니다. 근거와 다른 대안은 전과 같이 아래에 있습니다.
-- 대안 구역의 제목에서 "3가지"를 뺐습니다. 대안이 둘이나 하나일 수 있기 때문입니다.
-- "처음 한 번은" 문단 끝에, 그 부분을 왜 한 번만 하는지 한 줄로 적습니다.
-- 테스트가 18개에서 25개로 늘었습니다.
+Reworked "one thing to do next time."
+- Each option is one plan of the form "when this happens, I do this." The situation is one that actually appears in the records, and the action is something to do, not something to avoid.
+- The first occurrence and the repeated action are written separately. The first is chosen to shake how you see yourself; the repeated one is chosen so that you can keep it up.
+- What the act says about you and what it asks of you each time are written separately. The first is filled only with your own words, and the report never fills in the blank in "If I do this, I can no longer say ______ about myself."
+- It also records a scene where you already did something similar, and what a single miss does *not* mean.
+- The recommended option is the least demanding one among those that meet both conditions: big enough to shake how you see yourself, small enough to repeat.
+- The engine refuses to build a report that lacks these fields. The format of `options[]` in `report_ir.json` changed, so files written for v1.0.0 do not build (see `references/schemas.md`).
+- The check message now shows one scene with two possible readings first, and the candidate names after it, one line each. It also asks once what mattered this year that the records don't show.
+- One question was added to the check message: if the records show a striking pattern that isn't a candidate, and they can't tell whether it is your ordinary way or a burden, it is shown with its figure and you are asked which it is. One at most.
+- An option can rest on life outside work alone (`non_work_life` in `linked_ids`).
+- The recommended move is previewed right under the opening scene. The evidence and the other options stay below.
+- "Three" was dropped from the heading of the options section, since there may be two or one.
+- After "First time only," one line explains why that part is done only once.
+- 25 tests, up from 18.

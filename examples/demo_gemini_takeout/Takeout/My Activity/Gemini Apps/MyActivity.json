@@ -1,14 +1,14 @@
 [
   {
     "header": "Gemini Apps",
-    "title": "프롬프트 입력: 주말에 계획표 없이 가족과 산책했는데 머리가 맑아졌다",
+    "title": "Prompted Went for a walk with my family this weekend with no plan at all, and my head feels clear",
     "time": "2026-11-02T05:00:00.000Z",
     "products": [
       "Gemini Apps"
     ],
     "safeHtmlItem": [
       {
-        "html": "<p>최적화 압박을 내려놓은 온전한 휴식이었네요.</p>"
+        "html": "<p>That sounds like real rest, with nothing to optimize.</p>"
       }
     ]
   },

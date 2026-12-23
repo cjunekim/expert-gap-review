@@ -1,7 +1,7 @@
 [
   {
     "id": "demo-cg-1",
-    "title": "에디터 단축키와 자동화 스크립트 튜닝",
+    "title": "Tuning editor shortcuts and automation scripts",
     "create_time": 1773450000.0,
     "update_time": 1773460800.0,
     "current_node": "m-2",
@@ -29,7 +29,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "오늘 기획서 초안 써야 하는데 먼저 에디터 단축키 스크립트부터 좀 고치고 싶어."
+              "I have to draft the proposal today, but first I want to fix up my editor shortcut script."
             ]
           },
           "metadata": {}
@@ -50,7 +50,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "어떤 단축키를 바꾸고 싶으신가요?"
+              "Which shortcuts do you want to change?"
             ]
           },
           "metadata": {}
@@ -69,7 +69,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "오늘도 본문 대신 설정 파일만 3시간 다듬다 끝났네. 기획서는 다음 주로 미뤄야겠다."
+              "Another day gone: three hours polishing config files instead of writing. I'll have to push the proposal to next week."
             ]
           },
           "metadata": {}
@@ -79,7 +79,7 @@
   },
   {
     "id": "demo-cg-2",
-    "title": "외부 자문 요청 수락과 일정 정리",
+    "title": "Saying yes to an outside talk and sorting out my schedule",
     "create_time": 1778378400.0,
     "update_time": 1778378580.0,
     "current_node": "m-1",
@@ -107,7 +107,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "거절하기 미안해서 외부 발표 요청을 일단 해드린다고 해버렸는데 일정이 빠듯하다. 체크리스트 좀 짜줘."
+              "I felt bad turning them down, so I just said yes to the outside talk, and now my schedule is tight. Make me a checklist."
             ]
           },
           "metadata": {}
@@ -126,7 +126,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "핵심 프로젝트 일정을 먼저 확보하고 범위를 줄여보세요."
+              "Block out time for your main project first, then cut the scope of the talk."
             ]
           },
           "metadata": {}
@@ -137,7 +137,7 @@
   },
   {
     "id": "demo-cg-3",
-    "title": "가을 루틴 점검",
+    "title": "Autumn routine check",
     "create_time": 1791082800.0,
     "update_time": 1791082920.0,
     "current_node": "m-1",
@@ -165,7 +165,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "아침 운동 루틴을 주 4회 유지했다."
+              "I've kept up my morning workout four times a week."
             ]
           },
           "metadata": {}
@@ -184,7 +184,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "꾸준함이 잘 유지되고 있네요."
+              "You're staying consistent."
             ]
           },
           "metadata": {}

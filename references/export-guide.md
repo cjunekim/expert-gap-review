@@ -1,48 +1,62 @@
-# AI 대화 기록 전체 내보내기(`.zip`) 안내
+# Exporting Your Full AI Conversation History (`.zip`)
 
-이 스킬은 **Gemini, ChatGPT, Claude**에서 내려받은 `.zip` 파일을 **압축 해제 없이 그대로** 읽습니다. 여러 플랫폼의 `.zip`을 함께 넣어도 플랫폼별로 독립 집계·표집하며, 내부의 이미지·오디오 등 바이너리 파일은 아예 열지 않고 건너뜁니다.
+This skill reads the `.zip` files you download from **Gemini, ChatGPT and Claude** as they are, **without unzipping them**. You can add files from several platforms together: each is counted and sampled separately. Images, audio and other binary files inside are skipped without being opened.
+
+Menu names below were checked against each service's help pages in December 2026. If a menu has moved, follow the official page linked in each section.
 
 ---
 
 ## 1. Gemini (Google Takeout)
 
-1. [Google Takeout](https://takeout.google.com/) 접속 후 **모두 선택 해제** 클릭
-2. **내 활동(My Activity)** 항목만 체크
-3. 바로 아래 **모든 활동 데이터 포함됨** 클릭 → **모두 선택 해제** → **Gemini 앱(Gemini Apps)**만 체크 후 확인
-4. **여러 형식(Multiple formats)** 클릭 → 활동 기록 형식을 **JSON**으로 변경 권장 *(기본값 HTML도 엔진이 자동 파싱하지만 JSON이 가장 정확합니다)*
-5. 다음 단계 → 내보내기 생성 → 이메일 링크에서 `.zip` 다운로드
-   - 용량이 커서 `takeout-...-001.zip`, `002.zip`처럼 분할되어도 모두 한꺼번에 입력하면 엔진이 자동으로 이벤트를 합치고 중복을 제거합니다.
-   - **참고:** Google Takeout은 대화 스레드 ID 없이 개별 프롬프트 단위로 저장되므로, 엔진이 같은 날 30분 이내 연속 대화를 `estimated_session`으로 자동 묶고 보고서 부록에 이 한계를 명시합니다.
+1. Go to [Google Takeout](https://takeout.google.com/) and click **Deselect all**.
+2. Check **My Activity** only. *(Don't pick the item named "Gemini": it holds your Gems, not your chats.)*
+3. Click **All activity data included** → **Deselect all** → check **Gemini Apps** only → **OK**.
+4. Click **Multiple formats** and change the activity records to **JSON** (recommended). *(The engine also reads the default HTML, but JSON is the most accurate.)*
+5. Click **Next step** → **Create export**, then download the `.zip` from the link in the email.
+   - If the export is split into `takeout-...-001.zip`, `002.zip` and so on, add them all at once. The engine merges the events and removes duplicates.
+   - **Note:** Google Takeout stores single prompts without conversation IDs. The engine groups prompts from the same day that are no more than 30 minutes apart into an `estimated_session`, and states this limit in the report's appendix.
+
+Official help: [Download your Gemini Apps data](https://support.google.com/gemini/answer/16920332)
 
 ## 2. ChatGPT
 
-1. ChatGPT 웹/앱 좌측 하단 프로필 → **설정(Settings)**
-2. **데이터 제어(Data controls)** → **데이터 내보내기(Export data)** → **내보내기 확인**
-3. 등록된 이메일로 온 링크에서 `.zip` 파일 다운로드 *(보통 수 분~수 시간 소요)*
-4. 엔진은 `conversations.json`의 `mapping` 트리에서 `current_node`를 역추적해 버려진 재생성 분기를 제외하고, 대안 분기 존재 여부를 메타데이터에 기록합니다.
+1. Open your profile menu in ChatGPT → **Settings**.
+2. **Data controls** → under **Export data**, select **Export** → **Confirm export**.
+3. Download the `.zip` from the link in the email or text message. *(It can take up to 7 days to arrive, and the link expires 24 hours after you receive it. Start early.)*
+4. The engine follows `current_node` back through the `mapping` tree in the conversation JSON, so abandoned regenerated branches are left out. Whether a conversation had other branches is noted in its metadata.
+
+This export is not available in ChatGPT Business or Enterprise workspaces.
+
+Official help: [Exporting your ChatGPT history and data](https://help.openai.com/en/articles/7260999)
 
 ## 3. Claude
 
-1. Claude 웹 좌측 하단 프로필 → **설정(Settings)**
-2. **개인정보 보호(Privacy)** → **데이터 내보내기(Export data)**
-3. 이메일 링크에서 `.zip` 파일 다운로드
-4. 엔진은 `conversations.json`과 `projects.json`을 자동 조인해 일반 대화(`ordinary`)와 프로젝트 대화(`project`)를 분리 집계합니다.
+1. On the web or in Claude Desktop, open **Settings** → **Privacy**. *(The iPhone and Android apps can't run an export.)*
+2. Click **Export data**.
+3. Download the `.zip` from the link in the email. *(You need to be signed in. The link expires after 24 hours and may work only once.)*
+4. The engine joins `conversations.json` with `projects.json` and counts ordinary chats (`ordinary`) and project chats (`project`) separately.
+
+On a Team or Enterprise plan, an owner has to allow members to export their own data.
+
+Official help: [Export your Claude data](https://support.claude.com/en/articles/9450526-export-your-claude-data)
 
 ---
 
-## 4. `.zip` 파일이 너무 커서 웹 채팅창에 안 올라갈 때 (탈출구)
+## 4. When the `.zip` is too large to upload to a chat
 
-과거에 올린 이미지나 파일 때문에 `.zip` 용량이 수백 MB를 넘으면 두 가지 중 편한 방법을 쓰세요.
+Images and files you uploaded in the past can push the `.zip` past several hundred MB. Use whichever of these is easier.
 
-### 방법 1: 텍스트 파일 1개만 꺼내 올리기 (비개발자 권장)
-`.zip`을 열어 대화 텍스트 파일만 빼면 보통 수 MB 수준으로 줄어듭니다.
+### Option 1: Upload just the text file (no coding needed)
+Open the `.zip` and take out only the conversation file. It is usually a few MB.
 - ChatGPT: `conversations.json`
-- Claude: `conversations.json` (프로젝트 구분까지 원하면 `projects.json` 함께)
-- Gemini: `My Activity/Gemini Apps/MyActivity.json` (또는 `.html`)
+- Claude: `conversations.json` (add `projects.json` to keep project chats separate)
+- Gemini: `My Activity/Gemini Apps/MyActivity.json` (or `.html`)
 
-### 방법 2: 로컬 1줄 전처리 (`prepare`)
-Python 3.9+가 설치된 PC에서 아래 한 줄을 실행하면 전체 통계 + 고정 시드 표본 텍스트만 담은 수백 KB짜리 `ices_bundle.json`이 만들어집니다. 이 파일 하나만 Gemini·ChatGPT·Claude 어느 웹 채팅창에 올려도 됩니다.
+### Option 2: One command on your computer (`prepare`)
+With Python 3.9 or later, this command writes an `ices_bundle.json` of a few hundred KB that holds the overall counts and the text of a fixed-seed sample. Upload that one file to Gemini, ChatGPT or Claude.
 
 ```bash
-python scripts/ices_engine.py prepare my_export.zip --out ices_bundle.json --cutoff 2026-12-31 --tz Asia/Seoul --max-sample 20
+python scripts/ices_engine.py prepare my_export.zip --out ices_bundle.json --cutoff 2026-12-31 --tz America/New_York --max-sample 20
 ```
+
+Replace `America/New_York` with your own time zone. Without `--tz` the engine assumes `Asia/Seoul`, and conversations held near midnight can land on the wrong day.

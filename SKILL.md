@@ -75,7 +75,7 @@ Otherwise, briefly state what access you actually have right now, present these 
 - **ChatGPT:** Settings → **Data controls (데이터 제어)** → **Export data (데이터 내보내기)** → download `.zip` from email link.
 - **Claude:** Settings → **Privacy (개인정보 보호)** → **Export data (데이터 내보내기)** → download `.zip` from email link.
 - **Large `.zip` (> upload limit) escape hatch:** Tell the user they can either (1) extract only `conversations.json` / `MyActivity.json` from the `.zip`, or (2) run locally once:  
-  `python ices_engine.py prepare export.zip --out ices_bundle.json --max-sample 20`  
+  `python ices_engine.py prepare export.zip --out ices_bundle.json --tz <TZ> --max-sample 20`  
   and upload the tiny `ices_bundle.json` (only sampled text, zero images/binaries).
 
 *(See `references/export-guide.md` if loaded.)*

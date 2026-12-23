@@ -172,4 +172,4 @@ Only include entries that genuinely clarify an insight; otherwise set `"custom_v
 - **`table`**: `spec = { "headers":["Col1","Col2"], "rows":[["a","b"]] }`
 
 ## 4. Redaction File (`--redact redact.json`)
-Either a JSON object `{"실명": "역할"}`, a JSON array `["실명", "회사명"]`, or plain lines `실명=역할`. The engine blocks building if any listed term appears (even with inserted whitespace) in `report_ir.json`, cited `episodes.jsonl` quotes, or the rendered HTML.
+Either a JSON object `{"Real Name": "role"}`, a JSON array `["Real Name", "Company"]`, or plain lines `Real Name=role`. The engine blocks building if any listed term appears (even with inserted whitespace) in `report_ir.json`, cited `episodes.jsonl` quotes, or the rendered HTML.
