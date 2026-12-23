@@ -1,0 +1,23 @@
+# 회고를 돌리면 생기는 파일: 실제 대화, 메일, 일정 내용이 들어 있으므로 올리지 않는다
+ices_state*.json
+ices_bundle*.json
+episodes*.jsonl
+report_ir*.json
+*.html
+!/examples/demo_report_2026.html
+redact*.json
+redact*.txt
+
+# 저장소 맨 위에 풀어 둔 내보내기 원본 (examples/ 안의 데모 데이터는 올린다)
+*.zip
+*.ics
+/conversations.json
+/projects.json
+/MyActivity.json
+/Takeout/
+
+# Python, OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

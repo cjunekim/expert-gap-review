@@ -1,0 +1,41 @@
+[
+  {
+    "header": "Gemini Apps",
+    "title": "프롬프트 입력: 주말에 계획표 없이 가족과 산책했는데 머리가 맑아졌다",
+    "time": "2026-11-02T05:00:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>최적화 압박을 내려놓은 온전한 휴식이었네요.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Quick recipe for weekend soup",
+    "time": "2026-04-11T09:00:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Simmer onions, carrots, and celery for 25 minutes.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Piano rhythm practice tip",
+    "time": "2026-08-19T11:00:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Practice left-hand syncopation slowly with a metronome on 2 and 4.</p>"
+      }
+    ]
+  }
+]

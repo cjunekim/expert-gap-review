@@ -1,0 +1,8 @@
+[
+  {
+    "uuid": "demo-proj-book",
+    "name": "원고 집필",
+    "prompt_template": "Be direct.",
+    "docs": []
+  }
+]

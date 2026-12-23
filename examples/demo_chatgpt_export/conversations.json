@@ -1,0 +1,195 @@
+[
+  {
+    "id": "demo-cg-1",
+    "title": "에디터 단축키와 자동화 스크립트 튜닝",
+    "create_time": 1773450000.0,
+    "update_time": 1773460800.0,
+    "current_node": "m-2",
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "m-0"
+        ],
+        "message": null
+      },
+      "m-0": {
+        "id": "m-0",
+        "parent": "root",
+        "children": [
+          "m-1"
+        ],
+        "message": {
+          "id": "m-0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1773450000.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "오늘 기획서 초안 써야 하는데 먼저 에디터 단축키 스크립트부터 좀 고치고 싶어."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "m-1": {
+        "id": "m-1",
+        "parent": "m-0",
+        "children": [
+          "m-2"
+        ],
+        "message": {
+          "id": "m-1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1773450120.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "어떤 단축키를 바꾸고 싶으신가요?"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "m-2": {
+        "id": "m-2",
+        "parent": "m-1",
+        "children": [],
+        "message": {
+          "id": "m-2",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1773460800.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "오늘도 본문 대신 설정 파일만 3시간 다듬다 끝났네. 기획서는 다음 주로 미뤄야겠다."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    }
+  },
+  {
+    "id": "demo-cg-2",
+    "title": "외부 자문 요청 수락과 일정 정리",
+    "create_time": 1778378400.0,
+    "update_time": 1778378580.0,
+    "current_node": "m-1",
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "m-0"
+        ],
+        "message": null
+      },
+      "m-0": {
+        "id": "m-0",
+        "parent": "root",
+        "children": [
+          "m-1"
+        ],
+        "message": {
+          "id": "m-0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1778378400.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "거절하기 미안해서 외부 발표 요청을 일단 해드린다고 해버렸는데 일정이 빠듯하다. 체크리스트 좀 짜줘."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "m-1": {
+        "id": "m-1",
+        "parent": "m-0",
+        "children": [],
+        "message": {
+          "id": "m-1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1778378580.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "핵심 프로젝트 일정을 먼저 확보하고 범위를 줄여보세요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    },
+    "gizmo_id": "g-work"
+  },
+  {
+    "id": "demo-cg-3",
+    "title": "가을 루틴 점검",
+    "create_time": 1791082800.0,
+    "update_time": 1791082920.0,
+    "current_node": "m-1",
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "m-0"
+        ],
+        "message": null
+      },
+      "m-0": {
+        "id": "m-0",
+        "parent": "root",
+        "children": [
+          "m-1"
+        ],
+        "message": {
+          "id": "m-0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791082800.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "아침 운동 루틴을 주 4회 유지했다."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "m-1": {
+        "id": "m-1",
+        "parent": "m-0",
+        "children": [],
+        "message": {
+          "id": "m-1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791082920.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "꾸준함이 잘 유지되고 있네요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    }
+  }
+]
