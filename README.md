@@ -1,4 +1,4 @@
-# expert-gap-review · Year in Review (ICES v1.3.2)
+# expert-gap-review · Year in Review (ICES v1.3.3)
 
 English · [한국어](README.ko.md)
 
@@ -117,7 +117,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # Builds the zip and publishes a release
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
-│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.2)
+│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.3)
 ├── references/
 │   ├── export-guide.md            # How to export your data from Gemini, ChatGPT and Claude
 │   ├── fallback-method-b.md       # Procedure when there is no export or no code execution
@@ -154,6 +154,9 @@ The [`LICENSE`](LICENSE) text governs, not this summary. Send requests for permi
 ---
 
 ## Changelog
+
+### v1.3.3 (2026-12-23)
+- Added the Author and Walk & Talk sections to `README.md` and `README.ko.md`.
 
 ### v1.3.2 (2026-12-23)
 Fixes from a review of the whole project before publication.

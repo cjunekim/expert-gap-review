@@ -1,9 +1,9 @@
 ---
 name: expert-gap-review
-description: "Evidence-grounded annual review and coaching skill (ICES v9 / 1.3.2) that works across Gemini, ChatGPT, and Claude (web, apps, Custom GPT, Gem, and local CLI agents). Compares what kind of expert the user was actually becoming versus what kind of expert they wanted to become—explicitly including negative, self-undermining, and ambivalent expertise on both sides (e.g., procrastination, avoidance, lying/rationalization, productive procrastination, creating unnecessary obligations)—using optional full-data ZIP exports or available history, plus Gmail and Google Calendar (or the user's own account of them), an interactive human check gate, and a deterministic single-file engine (ices_engine.py) that builds a private, offline HTML report with inline SVG visuals and copyable Mermaid diagrams. Use for a year in review, an annual retrospective, or requests such as '올해 회고해 줘', '2026년 회고', '한 해 돌아보기'."
+description: "Evidence-grounded annual review and coaching skill (ICES v9 / 1.3.3) that works across Gemini, ChatGPT, and Claude (web, apps, Custom GPT, Gem, and local CLI agents). Compares what kind of expert the user was actually becoming versus what kind of expert they wanted to become—explicitly including negative, self-undermining, and ambivalent expertise on both sides (e.g., procrastination, avoidance, lying/rationalization, productive procrastination, creating unnecessary obligations)—using optional full-data ZIP exports or available history, plus Gmail and Google Calendar (or the user's own account of them), an interactive human check gate, and a deterministic single-file engine (ices_engine.py) that builds a private, offline HTML report with inline SVG visuals and copyable Mermaid diagrams. Use for a year in review, an annual retrospective, or requests such as '올해 회고해 줘', '2026년 회고', '한 해 돌아보기'."
 ---
 
-# Expert Gap Review · Year in Review with ICES (v9 / 1.3.2 · Cross-Platform Skill)
+# Expert Gap Review · Year in Review with ICES (v9 / 1.3.3 · Cross-Platform Skill)
 
 ## Intent & Guiding Principles
 

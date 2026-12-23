@@ -1,4 +1,4 @@
-# expert-gap-review · Year in Review (ICES v1.3.2)
+# expert-gap-review · Year in Review (ICES v1.3.3)
 
 [English](README.md) · 한국어
 
@@ -117,7 +117,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # zip을 만들어 Release로 올림
 ├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
 ├── scripts/
-│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.2)
+│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.3)
 ├── references/
 │   ├── export-guide.md            # Gemini·ChatGPT·Claude .zip 내보내기 가이드
 │   ├── fallback-method-b.md       # 코드 실행/내보내기 없는 환경용 Method B 절차
@@ -154,6 +154,9 @@ Personal and Nonprofit Use License입니다. 개인은 누구나 목적과 상�
 ---
 
 ## 변경 내역
+
+### v1.3.3 (2026-12-23)
+- `README.ko.md`와 `README.md`에 만든 사람(Author) 및 워캔톡 소개 섹션을 추가했습니다.
 
 ### v1.3.2 (2026-12-23)
 공개하기 전에 전체를 검토하면서 찾은 문제를 고쳤습니다.
