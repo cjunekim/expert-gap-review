@@ -5,8 +5,8 @@ English · [한국어](README.ko.md)
 A year-in-review skill that looks through your records of the year for two people: **the expert you were actually becoming** and **the expert you wanted to become**. It sets them side by side and shows where they met and where they came apart. Works with **Claude, ChatGPT and Gemini**.
 
 - **A value-neutral view of expertise.** It covers growth, and it also covers what we get good at without meaning to: procrastination, avoidance, rationalizing, productive procrastination (polishing side tasks), and taking on obligations nobody needed. It looks for both kinds in what you practiced *and* in what you wanted.
-- **A deterministic engine, with the judgment left to the conversation.** `scripts/ices_engine.py` parses the `.zip` files, draws a stratified sample, tracks what was read in full, checks for names you want kept out, and builds the offline HTML report. The AI does the interpreting, checks its reading with you before writing anything, and helps you design one thing to try.
-- **An engine that never uses the network, and an offline HTML report.** No external Python packages, no networking modules, no CDN or web-font requests. Every figure in the report is inline SVG, and the diagrams come with copyable Mermaid source for Obsidian or Markdown.
+- **A deterministic engine, with the judgment left to the conversation.** `scripts/ices_engine.py` parses the `.zip` files, draws a stratified sample, tracks what was read in full, checks for names you want kept out, and builds the HTML report. The AI does the interpreting, checks its reading with you before writing anything, and helps you design one thing to try.
+- **Nothing else to install, and a report that is one file.** The engine is a single Python file that uses only the standard library. The report opens without an internet connection and loads nothing from outside: every figure is inline SVG, and the diagrams come with copyable Mermaid source for Obsidian or Markdown. This is about the engine and the report, not your records: the AI service you use does read those ([what it reads](#before-you-run-it)).
 
 See what you get: download [`examples/demo_report_2026.html`](examples/demo_report_2026.html) and open it in a browser. It was built from the made-up conversations in `examples/`.
 
@@ -76,7 +76,8 @@ The review begins by asking how you want to work.
 
 ## Before you run it
 
-- **The AI service reads your records.** The engine never uses the network, but the service running the review (Claude, ChatGPT or Gemini) reads the sampled conversations and any mail and calendar you connect.
+- **Your records go to the AI service.** The review is done by the service you run it in (Claude, ChatGPT or Gemini), so the sampled conversations, and any mail and calendar you connect, are sent there to be read. This is also true in Claude Code and other command-line tools: the engine runs on your computer, but the model does not.
+- **An uploaded export goes there whole.** If you attach an export `.zip` to a chat, the service receives all of it, not only the sample. To send less, run [`prepare`](#if-the-chat-cant-run-python-or-your-export-is-too-large) on your computer and upload only the bundle. It holds the full text of the sampled conversations, and the titles and dates of the others from the year.
 - **The output holds real names and quotes.** That goes for the state file (`ices_state.json`), the scene file (`episodes.jsonl`), `report_ir.json` and the HTML report. The report is written for you alone. To share it, ask for people to be called by their roles, and pass the names to `--redact` when building: if any of them is still in the text, the engine refuses to build the report.
 - **Don't commit the output.** `.gitignore` keeps it out if you run the review inside this folder, but not if you run it somewhere else.
 

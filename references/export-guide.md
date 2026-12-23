@@ -53,7 +53,7 @@ Open the `.zip` and take out only the conversation file. It is usually a few MB.
 - Gemini: `My Activity/Gemini Apps/MyActivity.json` (or `.html`)
 
 ### Option 2: One command on your computer (`prepare`)
-With Python 3.9 or later, this command writes an `ices_bundle.json` of a few hundred KB that holds the overall counts and the text of a fixed-seed sample. Upload that one file to Gemini, ChatGPT or Claude.
+With Python 3.9 or later, this command writes an `ices_bundle.json` of a few hundred KB that holds the full text of a fixed-seed sample, and the titles and dates of the other conversations from the year. Upload that one file to Gemini, ChatGPT or Claude.
 
 ```bash
 python scripts/ices_engine.py prepare my_export.zip --out ices_bundle.json --cutoff 2026-12-31 --tz America/New_York --max-sample 20
