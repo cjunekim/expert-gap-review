@@ -113,7 +113,7 @@ expert-gap-review/
 ├── README.md                      # Installation and quick start
 ├── README.ko.md                   # The same in Korean
 ├── LICENSE                        # Personal and Nonprofit Use License
-├── .github/workflows/release.yml # Builds the release zip when a version tag is pushed
+├── .github/workflows/release.yml # Builds the zip and publishes a release
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
 │   └── ices_engine.py             # Single-file engine, standard library only (v1.3.0)

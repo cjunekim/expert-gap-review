@@ -113,7 +113,7 @@ expert-gap-review/
 ├── README.md                      # 설치와 시작 안내 (영어)
 ├── README.ko.md                   # 설치와 시작 안내 (한국어)
 ├── LICENSE                        # Personal and Nonprofit Use License
-├── .github/workflows/release.yml # 버전 태그를 올리면 Release용 zip을 만듦
+├── .github/workflows/release.yml # zip을 만들어 Release로 올림
 ├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
 ├── scripts/
 │   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.0)

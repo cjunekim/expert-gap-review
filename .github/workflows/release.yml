@@ -1,9 +1,12 @@
-# Push a version tag (for example v1.3.0) to publish a release.
-# Runs the tests, packs the files the skill needs into expert-gap-review.zip,
-# and attaches it to the release.
+# Publishes a release with a ready-to-upload expert-gap-review.zip.
+#
+# To release: raise ENGINE_VERSION in scripts/ices_engine.py, then either
+#   - open Actions > Release > Run workflow on GitHub, or
+#   - push a tag with the same version (for example v1.3.0).
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 
@@ -16,13 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check that the tag matches the engine version
+      - name: Read the version
         run: |
-          version=$(sed -n 's/^ENGINE_VERSION = "\(.*\)"/\1/p' scripts/ices_engine.py)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match ENGINE_VERSION $version"
+          tag="v$(sed -n 's/^ENGINE_VERSION = "\(.*\)"/\1/p' scripts/ices_engine.py)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$tag" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match ENGINE_VERSION ($tag)"
             exit 1
           fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Run the tests
         run: python3 -B tests/test_ices_engine.py
@@ -39,10 +43,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          page="https://github.com/$GITHUB_REPOSITORY/blob/$TAG"
           cat > notes.md <<NOTES
           Download **expert-gap-review.zip** below and upload it to Claude, ChatGPT or Gemini as a skill. The "Source code" files are the whole repository and are not meant for uploading.
 
-          [How to install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md) · [설치 방법](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.ko.md) · [Changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#changelog)
+          [How to install]($page/README.md) · [설치 방법]($page/README.ko.md) · [Changelog]($page/README.md#changelog)
           NOTES
-          gh release create "$GITHUB_REF_NAME" dist/expert-gap-review.zip \
-            --verify-tag --title "expert-gap-review $GITHUB_REF_NAME" --notes-file notes.md
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" dist/expert-gap-review.zip --target "$GITHUB_SHA" \
+              --title "expert-gap-review $TAG" --notes-file notes.md
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            # The release was written by hand on GitHub: add the zip to it.
+            gh release upload "$TAG" dist/expert-gap-review.zip --clobber
+          else
+            echo "::error::$TAG is already released. Raise ENGINE_VERSION first."
+            exit 1
+          fi
