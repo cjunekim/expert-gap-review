@@ -1,4 +1,4 @@
-# expert-gap-review · 2026 Year in Review (ICES v1.3.0)
+# expert-gap-review · 2026 Year in Review (ICES v1.3.1)
 
 [English](README.md) · 한국어
 
@@ -116,7 +116,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # zip을 만들어 Release로 올림
 ├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
 ├── scripts/
-│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.0)
+│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.1)
 ├── references/
 │   ├── export-guide.md            # Gemini·ChatGPT·Claude .zip 내보내기 가이드
 │   ├── fallback-method-b.md       # 코드 실행/내보내기 없는 환경용 Method B 절차
@@ -143,6 +143,9 @@ Personal and Nonprofit Use License입니다. 개인은 누구나 목적과 상�
 ---
 
 ## 변경 내역
+
+### v1.3.1 (2026-12-23)
+- 대안마다 답해야 하는 질문에 그 변화가 무엇을 위한 것인지 적었습니다. *"What is the smallest behavioral change that would force me to reconsider who I am and leave me with a better self-image?"*(나를 다시 생각하게 만들고, 더 나은 셀프 이미지를 갖게 해 줄 가장 작은 행동 변화는 무엇인가?) 대안을 고르는 규칙은 이미 이 뜻대로였고 바뀌지 않았습니다.
 
 ### v1.3.0 (2026-12-22)
 AI와 나눈 대화만이 아니라 한 해 전체를 돌아보도록, 대화 밖의 기록을 읽는 단계를 넣었습니다.

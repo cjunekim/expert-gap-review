@@ -1,4 +1,4 @@
-# expert-gap-review · 2026 Year in Review (ICES v1.3.0)
+# expert-gap-review · 2026 Year in Review (ICES v1.3.1)
 
 English · [한국어](README.ko.md)
 
@@ -116,7 +116,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # Builds the zip and publishes a release
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
-│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.0)
+│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.1)
 ├── references/
 │   ├── export-guide.md            # How to export your data from Gemini, ChatGPT and Claude
 │   ├── fallback-method-b.md       # Procedure when there is no export or no code execution
@@ -143,6 +143,9 @@ The [`LICENSE`](LICENSE) text governs, not this summary. Send requests for permi
 ---
 
 ## Changelog
+
+### v1.3.1 (2026-12-23)
+- The question every option answers now says what the change is for: *"What is the smallest behavioral change that would force me to reconsider who I am and leave me with a better self-image?"* The rules for choosing an option already worked this way and are unchanged.
 
 ### v1.3.0 (2026-12-22)
 The review now reads records outside the AI conversations, so that it looks back on the whole year.
