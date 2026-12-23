@@ -22,6 +22,7 @@ Architecture (Hexagonal / Sans-IO style inside a single portable file):
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import datetime as dt
 import hashlib
@@ -34,6 +35,7 @@ from pathlib import Path
 import random
 import re
 import sys
+import time
 import unicodedata
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 import zipfile
@@ -1802,8 +1804,32 @@ def read_sample_chunk(
 # =============================================================================
 
 def save_json(path: Path, data: Any) -> None:
+    """Write the file whole or not at all: a reader never meets half of it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    draft = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    draft.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(draft, path)
+
+
+@contextlib.contextmanager
+def state_lock(path: Path, wait_seconds: float = 30.0) -> Iterable[None]:
+    """One process at a time updates the state file, so that chunks read side by side are all recorded."""
+    lock = path.with_name(path.name + ".lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        try:
+            os.close(os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except (FileExistsError, PermissionError):
+            if time.monotonic() > deadline:
+                raise UsageError(f"'{path}' is being updated by another command. If none is running, delete '{lock}'.") from None
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(lock)
 
 
 def load_json(path: Path) -> Any:
@@ -1971,15 +1997,18 @@ def cmd_read(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"State file not found: {state_path}")
     threads_by_key = {(th.platform, th.thread_id): th for th in res.threads}
 
-    state["read_inputs"] = [str(p) for p in (input_list if state_path.exists() else [args.bundle])]
-    result = read_sample_chunk(
-        state=state,
-        threads_by_key=threads_by_key,
-        sample_id=args.sample_id,
-        chunk_idx=args.chunk,
-        max_chars=args.max_chars,
-    )
-    save_json(state_path, state)
+    with state_lock(state_path):
+        if state_path.exists():  # another read may have recorded a chunk since this one started
+            state = load_json(state_path)
+        state["read_inputs"] = [str(p) for p in ([args.bundle] if args.bundle else input_list)]
+        result = read_sample_chunk(
+            state=state,
+            threads_by_key=threads_by_key,
+            sample_id=args.sample_id,
+            chunk_idx=args.chunk,
+            max_chars=args.max_chars,
+        )
+        save_json(state_path, state)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

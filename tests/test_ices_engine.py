@@ -1399,6 +1399,19 @@ class TestIcesEnginePhase3(unittest.TestCase):
         self.assertEqual(eng.main(["prepare", str(good), "--out", str(bundle), *when]), 0)
         self.assertTrue(bundle.exists())
 
+    def test_40_chunks_read_side_by_side_are_all_recorded(self):
+        export, state = self.root / "conversations.json", self.root / "side.json"
+        export.write_text(json.dumps([_make_chatgpt_conv(f"c{i}", "chat", [("user", _utc_ts(2026, 3, 1 + i), ["line of text\n" * 1900]), ("assistant", _utc_ts(2026, 3, 1 + i, 13), ["ok"])]) for i in range(4)]), encoding="utf-8")
+        self.assertEqual(eng.main(["catalogue", str(export), "--state", str(state), "--cutoff", "2026-12-20", "--tz", "UTC"]), 0)
+        self.assertEqual(eng.main(["sample", "--state", str(state), "--ratio", "1"]), 0)
+        procs = [
+            subprocess.Popen([sys.executable, "-B", eng.__file__, "read", "--state", str(state), "--sample-id", f"S-00{s}", "--chunk", str(c)], stdout=subprocess.DEVNULL)
+            for s in (1, 2, 3, 4) for c in (0, 1, 2)  # two for the long message, one for the answer
+        ]
+        self.assertEqual([p.wait() for p in procs], [0] * 12)
+        self.assertEqual([m["read_status"] for m in eng.load_json(state)["manifest"]], ["full"] * 4)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["conversations.json", "side.json"])
+
 
 class TestIcesEnginePhase4E2E(unittest.TestCase):
     def setUp(self):
