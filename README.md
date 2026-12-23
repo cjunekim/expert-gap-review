@@ -133,6 +133,16 @@ expert-gap-review/
 
 ---
 
+## Author
+
+I am Changjune Kim, author of 『함께 자라기』 and 『야생 학습』. We become experts at whatever we repeat, but we rarely ask what we are becoming experts at. I built this skill to set the expert you were actually becoming next to the expert you wanted to become, using your records of the year, and to show where the two met and where they came apart. Quotes from your AI conversations are checked against the original conversation, and the skill asks you before it writes the report.
+
+The principle behind this skill is discussed in the Walk & Talk episode "Intelligence Augmentation" (in Korean):
+https://contents.premium.naver.com/cjunekim/growtogether/contents/260125195731333xq
+
+Walk & Talk is the 「함께 자라기」 Naver Premium Contents channel (in Korean):
+https://contents.premium.naver.com/cjunekim/growtogether
+
 ## License
 
 Personal and Nonprofit Use License. Any individual may download, install, use and modify this skill for any purpose, including study, hobbies and their own work or job. Nonprofit educational and research institutions and noncommercial study groups may use and modify it internally for noncommercial purposes and install it for their own members. Selling it, including it in a paid product, service, course or training, running it for others as a service, deploying it across a for-profit organization (installing it for multiple employees or building it into an internal tool), and any other redistribution need prior written permission from the copyright holder. An employee using it for their own work counts as personal use.
