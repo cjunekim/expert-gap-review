@@ -173,4 +173,4 @@ Only include entries that genuinely clarify an insight; otherwise set `"custom_v
 - **`table`**: `spec = { "headers":["Col1","Col2"], "rows":[["a","b"]] }`
 
 ## 4. Redaction File (`--redact redact.json`)
-Either a JSON object `{"Real Name": "role"}`, a JSON array `["Real Name", "Company"]`, or plain lines `Real Name=role`. The engine blocks building if any listed term appears (even with inserted whitespace) in `report_ir.json`, cited `episodes.jsonl` quotes, or the rendered HTML.
+Either a JSON object `{"Real Name": "role"}`, a JSON array `["Real Name", "Company"]`, or plain lines `Real Name=role`. The engine blocks building if any listed term appears (even with inserted whitespace) in `report_ir.json`, cited `episodes.jsonl` quotes, the title of a cited conversation, or the rendered HTML. Capital letters, curly or straight apostrophes and the way accents are stored make no difference. A list that does not exist, is empty, or holds a name of one letter also stops the build. If a title holds a name, give the scene a `source_note`: the report prints it in place of the title.

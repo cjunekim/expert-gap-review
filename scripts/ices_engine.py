@@ -34,6 +34,7 @@ from pathlib import Path
 import random
 import re
 import sys
+import unicodedata
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 import zipfile
 
@@ -1925,9 +1926,13 @@ def load_redaction_terms(
     redact_path: Optional[Path] = None,
     extra_terms: Optional[Sequence[str]] = None,
 ) -> List[str]:
-    """Load forbidden PII / real-name strings from JSON dict/list, text file, and CLI flags."""
+    """Load forbidden PII / real-name strings from JSON dict/list, text file, and CLI flags.
+
+    A list that was asked for and cannot be used stops the build: a report must never go out unchecked in silence."""
     terms: List[str] = []
-    if redact_path is not None and redact_path.exists():
+    if redact_path is not None and not redact_path.exists():
+        raise UsageError(f"The name list '{redact_path}' does not exist, so no name could be checked. Correct the path given to --redact.")
+    if redact_path is not None:
         raw = redact_path.read_text(encoding="utf-8-sig").strip()
         if raw:
             parsed = None
@@ -1956,22 +1961,35 @@ def load_redaction_terms(
     seen = set()
     cleaned: List[str] = []
     for t in terms:
-        norm = re.sub(r"\s+", "", t).lower()
-        if len(norm) < 2 or norm in seen:
+        norm = re.sub(r"\s+", "", _match_form(t))
+        if len(norm) < 2:
+            raise UsageError(f"'{t}' in the name list is too short to check. Write the full name, or leave it out of the list.")
+        if norm in seen:
             continue
         seen.add(norm)
         cleaned.append(t)
+    if redact_path is not None and not cleaned:
+        raise UsageError(f"The name list '{redact_path}' holds no names, so nothing could be checked.")
     return cleaned
+
+
+_QUOTE_MARKS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201c": '"', "\u201d": '"'})
+
+
+def _match_form(text: str) -> str:
+    """Text as it is compared: one Unicode form, lower case, straight quote marks, no invisible characters."""
+    s = unicodedata.normalize("NFC", text).translate(_QUOTE_MARKS)
+    return re.sub("[\u200b-\u200d\u2060\ufeff\u00ad]", "", s).lower()
 
 
 def _find_pii_hits_in_text(text: str, terms: Sequence[str]) -> List[str]:
     if not text or not terms:
         return []
     hits: List[str] = []
-    lower_text = text.lower()
+    lower_text = _match_form(text)
     collapsed_text = re.sub(r"\s+", "", lower_text)
     for term in terms:
-        t_low = term.lower()
+        t_low = _match_form(term)
         t_col = re.sub(r"\s+", "", t_low)
         if not t_col:
             continue
@@ -2487,7 +2505,14 @@ def verify_report(
         errors.extend(_scan_object_for_pii(ir, redact_terms, "ir"))
         cited_ep_ids = sorted({sid for _, sid in referenced_scenes if sid in ep_by_id})
         for sid in cited_ep_ids:
-            errors.extend(_scan_object_for_pii(ep_by_id[sid], redact_terms, f"cited_episode[{sid}]"))
+            ep = ep_by_id[sid]
+            errors.extend(_scan_object_for_pii(ep, redact_terms, f"cited_episode[{sid}]"))
+            # The appendix prints the conversation's title (cut short) where the scene has no source_note.
+            title = (manifest_by_id.get(ep.get("sample_id") or "") or {}).get("title")
+            if title and not ep.get("source_note"):
+                for hit in _scan_object_for_pii(title, redact_terms, f"title of the conversation behind {sid}"):
+                    hit["message"] += " Give the scene a source_note: it is printed in place of the title."
+                    errors.append(hit)
 
     full_count = sum(1 for m in manifest_by_id.values() if m.get("read_status") == "full")
     partial_count = sum(1 for m in manifest_by_id.values() if m.get("read_status") == "partial")
@@ -2508,6 +2533,35 @@ def verify_report(
             "distinct_scenes_cited": len({sid for _, sid in referenced_scenes}),
         },
     }
+
+
+class _ReadableHTML(HTMLParser):
+    """What a reader can meet in a page: its text, and the attributes that are shown, read aloud or followed."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: List[str] = []
+        self._skip = 0
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        if tag in ("script", "style"):
+            self._skip += 1
+        self.parts.extend(v for k, v in attrs if v and k in ("title", "alt", "aria-label", "href", "id", "content"))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style") and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._skip:
+            self.parts.append(data)
+
+
+def readable_html_text(html_text: str) -> str:
+    parser = _ReadableHTML()
+    parser.feed(html_text)
+    parser.close()
+    return "\n".join(parser.parts)
 
 
 def verify_html_offline(
@@ -2533,7 +2587,7 @@ def verify_html_offline(
             errors.append({"code": "MISSING_HTML_ANCHOR", "path": "html", "message": f"Missing section anchor id='{anchor}'."})
 
     if redact_terms:
-        for hit in _find_pii_hits_in_text(html_text, redact_terms):
+        for hit in _find_pii_hits_in_text(readable_html_text(html_text), redact_terms):
             masked = hit[0] + ("*" * max(1, len(hit) - 1))
             errors.append({
                 "code": "HTML_PII_LEAK",

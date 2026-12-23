@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 import zipfile
 
@@ -1321,6 +1322,34 @@ class TestIcesEnginePhase3(unittest.TestCase):
         for bad in (dict(cutoff="2024-05-01", year=2025), dict(start="2025-13-01"), dict(tz="New York"), dict(year=2999)):
             with self.assertRaises(eng.UsageError):
                 period(**bad)
+
+    def test_35_a_name_list_that_cannot_be_used_stops_the_build(self):
+        sp, ep, irp = self._write_artifacts(self.state, self.episodes, self.ir)
+        out_html = self.root / "names.html"
+        build = ["build", "--state", str(sp), "--episodes", str(ep), "--ir", str(irp), "--out", str(out_html)]
+        empty, short = self.root / "empty.json", self.root / "short.json"
+        empty.write_text("[]", encoding="utf-8")
+        short.write_text('["홍길동", "김"]', encoding="utf-8")
+        for bad in (self.root / "no_such_file.json", empty, short):
+            self.assertEqual(eng.main([*build, "--redact", str(bad)]), 2)
+            self.assertFalse(out_html.exists())
+
+    def test_36_names_are_found_in_every_form_the_report_prints(self):
+        self.state["manifest"][0]["title"] = "Feedback for Tim O'Brien"
+        errs = eng.verify_report(self.state, self.episodes, self.ir, redact_terms=["O\u2019Brien"])["errors"]
+        self.assertEqual([e["code"] for e in errs], ["PII_LEAK_DETECTED"])
+        self.assertIn("source_note", errs[0]["message"])
+        page = eng.render_report_html(self.state, self.episodes, self.ir)
+        self.assertIn("O&#x27;Brien", page)
+        self.assertIn("HTML_PII_LEAK", [e["code"] for e in eng.verify_html_offline(page, redact_terms=["O'Brien"])])
+        self.episodes[0]["source_note"] = "feedback on a colleague's draft"
+        self.assertEqual(eng.verify_report(self.state, self.episodes, self.ir, redact_terms=["O'Brien"])["errors"], [])
+        # A Korean name stored letter by letter, as macOS file names are.
+        self.assertEqual(eng._find_pii_hits_in_text(unicodedata.normalize("NFD", "홍길동 님"), ["홍길동"]), ["홍길동"])
+        # Names that are also words of the page's own styles do not block it.
+        self.state["manifest"][0]["title"] = "-"
+        page = eng.render_report_html(self.state, self.episodes, self.ir)
+        self.assertEqual(eng.verify_html_offline(page, redact_terms=["Strong", "Block"]), [])
 
 
 class TestIcesEnginePhase4E2E(unittest.TestCase):
