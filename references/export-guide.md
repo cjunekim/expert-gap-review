@@ -11,7 +11,7 @@ Menu names below were checked against each service's help pages in December 2026
 1. Go to [Google Takeout](https://takeout.google.com/) and click **Deselect all**.
 2. Check **My Activity** only. *(Don't pick the item named "Gemini": it holds your Gems, not your chats.)*
 3. Click **All activity data included** → **Deselect all** → check **Gemini Apps** only → **OK**.
-4. Click **Multiple formats** and change the activity records to **JSON** (recommended). *(The engine also reads the default HTML, but JSON is the most accurate.)*
+4. Click **Multiple formats** and change the activity records to **JSON** (recommended). *(The engine also reads the default HTML in many languages, but dates written like 03/04/2026 can mean two different days and are left out. JSON has no such gaps.)*
 5. Click **Next step** → **Create export**, then download the `.zip` from the link in the email.
    - If the export is split into `takeout-...-001.zip`, `002.zip` and so on, add them all at once. The engine merges the events and removes duplicates.
    - **Note:** Google Takeout stores single prompts without conversation IDs. The engine groups prompts from the same day that are no more than 30 minutes apart into an `estimated_session`, and states this limit in the report's appendix.

@@ -1358,6 +1358,47 @@ class TestIcesEnginePhase3(unittest.TestCase):
         for quote in ("I said no on the spot", "already hurting the schedule … I said yes on the spot", "I … no", "...", ""):
             self.assertFalse(eng.quote_in_message(quote, said), quote)
 
+    def test_38_takeout_dates_in_other_languages_and_orders(self):
+        tz = eng.resolve_timezone("+02:00")
+        at = dt.datetime(2026, 3, 14, 17, 15, tzinfo=dt.timezone.utc)
+        for text, zone_hours in (
+            ("14 Mar 2026, 17:15:00 GMT", 0), ("Mar 14, 2026, 5:15:00\u202fPM UTC", 0), ("14.03.2026, 17:15:00 MEZ", 1),
+            ("14 mars 2026, 17:15:00 CET", 1), ("14 mar 2026, 17:15:00 CET", 1), ("14 de mar. de 2026, 17:15:00 GMT-3", -3),
+            ("14 mrt 2026, 17:15:00 CET", 1), ("14 мар. 2026 г., 17:15:00 GMT+3", 3), ("2026/03/14 17:15:00 JST", 9),
+            ("2026年3月14日 17:15:00 CST", 2), ("2026年3月14日 下午5:15:00 GMT+8", 8), ("14/03/2026, 17:15:00 CET", 1),
+            ("14 Mar 2026, 17.15.00 WIB", 2), ("17:15:00, 14 thg 3, 2026 GMT+7", 7), ("2026. 3. 14. 오후 5:15:00 KST", 9),
+        ):
+            self.assertEqual(eng.parse_timestamp(text, default_tz=tz), at - dt.timedelta(hours=zone_hours), text)
+        # Two readings, not a date, or a sentence that holds a date: left undated.
+        for text in ("03/04/2026, 17:15:00 GMT", "31.02.2026, 17:15:00 MEZ", "Meet me on 14 Mar 2026, 17:15:00 at the station", "14 Mar 2026", "17:15:00"):
+            self.assertIsNone(eng.parse_timestamp(text, default_tz=tz), text)
+        # What stays undated is reported, not dropped in silence.
+        page = self.root / "MyActivity.html"
+        page.write_text('<div class="outer-cell"><div class="header-cell"><p>Gemini Apps</p></div><div class="content-cell">Prompted Plan my week<br>03/04/2026, 17:15:00 GMT<br><p>Sure.</p></div></div>', encoding="utf-8")
+        warns = eng.input_warnings(eng.load_inputs([str(page)], tz=tz))
+        self.assertEqual([(w["code"], w["records"]) for w in warns], [("GEMINI_DATES_NOT_READ", 1)])
+
+    def test_39_unusable_inputs_stop_prepare_and_catalogue(self):
+        conv = json.dumps([_make_chatgpt_conv(f"c{i}", "chat", [("user", _utc_ts(2026, 3, 1 + i), ["hello " * 50]), ("assistant", _utc_ts(2026, 3, 1 + i, 13), ["hi"])]) for i in range(6)])
+        good, damaged, not_zip, empty = (self.root / n for n in ("good.zip", "damaged.zip", "not.zip", "empty.zip"))
+        for path, member, text in ((good, "conversations.json", conv), (damaged, "conversations.json", conv), (empty, "user.json", "{}")):
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr(member, text)
+        raw = bytearray(damaged.read_bytes())
+        raw[80:140] = bytes(60)
+        damaged.write_bytes(raw)
+        not_zip.write_bytes(b"hello")
+        bundle, state = self.root / "bundle.json", self.root / "st.json"
+        when = ["--cutoff", "2026-12-20", "--tz", "UTC"]
+        for bad in (self.root / "missing.zip", not_zip, damaged, empty):
+            self.assertEqual(eng.main(["prepare", str(bad), "--out", str(bundle), *when]), 2, bad)
+            self.assertEqual(eng.main(["catalogue", str(bad), "--state", str(state), *when]), 2, bad)
+            self.assertEqual(eng.main(["inspect", str(bad), *when]), 0, bad)
+        self.assertEqual(eng.main(["prepare", str(good), "--out", str(bundle), "--year", "2024", "--tz", "UTC"]), 2)
+        self.assertFalse(bundle.exists() or state.exists())
+        self.assertEqual(eng.main(["prepare", str(good), "--out", str(bundle), *when]), 0)
+        self.assertTrue(bundle.exists())
+
 
 class TestIcesEnginePhase4E2E(unittest.TestCase):
     def setUp(self):

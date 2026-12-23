@@ -108,6 +108,7 @@ Verify and note privately:
 - Total vs. in-period counts per platform (including older chats continued in the review year).
 - Ordinary vs. project chats (ChatGPT/Claude) and **time-gap estimated sessions** (Gemini Takeout, which lacks native thread IDs).
 - Detected gaps (`>=14 days`) and exclusions (binary media skipped, duplicates merged, undated excluded).
+- `warnings`: with `GEMINI_DATES_NOT_READ`, tell the user how many Gemini records are left out and ask for My Activity as JSON before going on. When `catalogue` or `prepare` stops with exit code `2`, its message names the file that is missing or damaged: ask the user for it again.
 
 ---
 

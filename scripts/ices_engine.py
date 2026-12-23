@@ -37,6 +37,7 @@ import sys
 import unicodedata
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 import zipfile
+import zlib
 
 try:
     from zoneinfo import ZoneInfo  # Python 3.9+
@@ -79,6 +80,10 @@ BINARY_SKIP_EXTENSIONS = {
 COMMON_TZ_OFFSETS = {
     "UTC": 0,
     "GMT": 0,
+    "CET": 60,
+    "MEZ": 60,
+    "CEST": 2 * 60,
+    "MESZ": 2 * 60,
     "Z": 0,
     "ASIA/SEOUL": 9 * 60,
     "KST": 9 * 60,
@@ -225,7 +230,91 @@ def parse_timestamp(value: Any, default_tz: Optional[dt.tzinfo] = None) -> Optio
             tz = _parse_tz_token(tz_tok, default_tz)
             return dt.datetime(y, mo, d, hh, mm, ss, tzinfo=tz).astimezone(dt.timezone.utc)
 
-    return None
+    return _parse_local_timestamp(s, default_tz)
+
+
+# Month names as Takeout pages write them, short and long, without their final dot: English, German, French, Spanish,
+# Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian, Swedish, Danish.
+_MONTH_WORDS = {
+    word: number
+    for number, words in enumerate((
+        "jan januar january janv janvier ene enero gen gennaio janeiro januari sty stycznia янв января oca ocak",
+        "feb februar february févr février febrero febbraio fev fevereiro februari lut lutego февр февраля şub şubat",
+        "mar march mär märz mrz mars marzo março mrt maart marca мар марта mart maret",
+        "apr april avr avril abr abril aprile kwi kwietnia апр апреля nis nisan",
+        "may mai mayo mag maggio maio mei maj maja мая mayıs",
+        "jun june juni juin junio giu giugno junho cze czerwca июн июня haz haziran",
+        "jul july juli juil juillet julio lug luglio julho lip lipca июл июля tem temmuz",
+        "aug august août ago agosto augustus sie sierpnia авг августа ağu ağustos agu agustus augusti",
+        "sep sept september septembre septiembre set settembre setembro wrz września сент сентября eyl eylül",
+        "oct october okt oktober octobre octubre ott ottobre out outubro paź października окт октября eki ekim",
+        "nov november novembre noviembre novembro lis listopada нояб ноября kas kasım",
+        "dec december dez dezember déc décembre dic diciembre dicembre dez dezembro gru grudnia дек декабря ara aralık des desember",
+    ), start=1)
+    for word in words.split()
+}
+_CLOCK = re.compile(
+    r"(?P<before>AM|PM|[ap]\.\s?m\.|上午|下午|午前|午後|오전|오후)?\s*(?<!\d)(?P<h>\d{1,2})[:.](?P<m>\d{2})[:.](?P<s>\d{2})(?!\d)\s*(?P<after>AM|PM|[ap]\.\s?m\.)?",
+    re.IGNORECASE,
+)
+_AFTERNOON = ("p", "下午", "午後", "오후")
+
+
+def _parse_local_timestamp(s: str, default_tz: Optional[dt.tzinfo]) -> Optional[dt.datetime]:
+    """Parse the timestamp line of a Takeout page written in another language or order: '14 Mar 2026, 17:15:00 GMT',
+    '14.03.2026, 17:15:00 MEZ', '2026/03/14 17:15:00 JST', '14 de mar. de 2026, 17:15:00 BRT'.
+
+    The line must be a date and a time to the second and nothing else. A date such as 03/04/2026, which can be read two
+    ways, is left undated: a wrong month would do more harm than a gap that is reported."""
+    if len(s) > 60:
+        return None
+    clock = _CLOCK.search(s)
+    if not clock:
+        return None
+    date_part, rest = s[:clock.start()].strip(" ,"), s[clock.end():].strip(" ,")
+    if not date_part:  # Vietnamese and others put the time first; the zone then ends the line
+        m_zone = re.search(r"\s([A-Z]{2,5}|GMT[+-][\d:]+)$", rest)
+        date_part, rest = (rest[:m_zone.start()], m_zone.group(1)) if m_zone else (rest, "")
+    if rest and not re.match(r"^(?:[A-Z]{2,5}|(?:GMT|UTC)?[+-][\d:]+|GMT[+-][\d:]+|\[[^\]]+\])$", rest):
+        return None
+
+    year = month = day = None
+    m_ymd = re.match(r"^(\d{4})\s*[年/.\-년]\s*(\d{1,2})\s*[月/.\-월]\s*(\d{1,2})\s*[日.일]?$", date_part)
+    m_dotted = re.match(r"^(\d{1,2})[.\-]\s?(\d{1,2})[.\-]\s?(\d{4})(?:\s?г\.?)?$", date_part)
+    m_slashed = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", date_part)
+    if m_ymd:
+        year, month, day = map(int, m_ymd.groups())
+    elif m_dotted:
+        day, month, year = map(int, m_dotted.groups())
+    elif m_slashed:
+        first, second, year = map(int, m_slashed.groups())
+        if first > 12 or first == second:
+            day, month = first, second
+        elif second > 12:
+            month, day = first, second
+        else:
+            return None
+    else:
+        words = [w for w in re.split(r"[\s,.]+", unicodedata.normalize("NFC", date_part).lower()) if w not in ("", "de", "г", "thg")]
+        numbers = [int(w) for w in words if w.isdigit()]
+        months = [_MONTH_WORDS[w] for w in words if w in _MONTH_WORDS]
+        if len(words) == 3 and len(numbers) == 2 and len(months) == 1 and max(numbers) >= 1000:
+            year, month, day = max(numbers), months[0], min(numbers)
+        elif "thg" in date_part and len(numbers) == 3:
+            day, month, year = numbers
+        else:
+            return None
+
+    hour, minute, second_ = int(clock["h"]), int(clock["m"]), int(clock["s"])
+    half = (clock["before"] or clock["after"] or "").lower()
+    if half:
+        hour = hour % 12 + (12 if half.startswith(_AFTERNOON) else 0)
+    # CST on a Chinese page is China's time, not Chicago's.
+    zone = None if rest == "CST" and re.search("[年月日]", date_part) else rest
+    try:
+        return dt.datetime(year, month, day, hour, minute, second_, tzinfo=_parse_tz_token(zone, default_tz)).astimezone(dt.timezone.utc)
+    except ValueError:
+        return None
 
 
 def _parse_tz_token(tok: Optional[str], fallback: Optional[dt.tzinfo]) -> dt.tzinfo:
@@ -1106,7 +1195,11 @@ def load_inputs(
                         continue
                     if inner_ext not in (".json", ".html", ".htm", ".md", ".markdown"):
                         continue
-                    raw_bytes = zf.read(info.filename)
+                    try:
+                        raw_bytes = zf.read(info.filename)
+                    except (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError, OSError) as e:
+                        diagnostics.append({"source": f"{p.name}::{info.filename}", "status": "error", "reason": f"unreadable_file: {e}"})
+                        continue
                     info_dt = dt.datetime(*info.date_time, tzinfo=dt.timezone.utc)
                     origin = f"{p.name}::{info.filename}"
                     sources.append((origin, inner_ext, raw_bytes, info_dt))
@@ -1251,6 +1344,38 @@ def load_inputs(
         exclusions=exclusions,
         bundle_state=bundle_state,
     )
+
+
+def input_problems(res: LoadResult, input_paths: Sequence[str]) -> List[str]:
+    """What keeps the inputs from being used: a file that is missing or damaged, or no conversation at all. A damaged
+    file inside an export counts when it is one that holds conversations."""
+    given = {str(p) for p in input_paths}
+    problems = []
+    for d in res.diagnostics:
+        if d.get("status") == "error":
+            name = re.split(r"::|/|\\\\", d["source"])[-1].lower()
+            if d["source"] in given or re.match(r"^(conversations.*|myactivity)\.(json|html?)$", name):
+                problems.append(f"{d['source']}: {d['reason']}")
+    if not res.threads and not problems:
+        problems.append("no ChatGPT, Claude or Gemini conversations and no notes were found in: " + ", ".join(input_paths))
+    return problems
+
+
+def load_checked_inputs(args: argparse.Namespace, tz: dt.tzinfo) -> LoadResult:
+    res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
+    problems = input_problems(res, args.inputs)
+    if problems:
+        raise UsageError("These files cannot be used, so nothing was written. " + " | ".join(problems))
+    return res
+
+
+def input_warnings(res: LoadResult) -> List[Dict[str, Any]]:
+    undated = sum(1 for th in res.threads if th.platform == "gemini" and th.source_meta.get("undated"))
+    return [{
+        "code": "GEMINI_DATES_NOT_READ",
+        "records": undated,
+        "message": f"{undated} Gemini record(s) carry a date this engine cannot read and are left out of the review. Export My Activity again and choose JSON instead of HTML.",
+    }] if undated else []
 
 
 # =============================================================================
@@ -1710,6 +1835,8 @@ def cmd_inspect(args: argparse.Namespace) -> int:
         "engine_version": ENGINE_VERSION,
         "period_checked": {"start": args.start, "end": args.end, "cutoff": eff_cutoff, "tz": args.tz},
         "platforms": summary_by_platform,
+        "problems": input_problems(res, args.inputs),
+        "warnings": input_warnings(res),
         "exclusions": res.exclusions,
         "diagnostics": res.diagnostics,
     }
@@ -1719,7 +1846,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 
 def cmd_catalogue(args: argparse.Namespace) -> int:
     tz = resolve_period_args(args)
-    res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
+    res = load_checked_inputs(args, tz)
     state = build_catalogue_state(
         threads=res.threads,
         input_paths=args.inputs,
@@ -1737,6 +1864,7 @@ def cmd_catalogue(args: argparse.Namespace) -> int:
         "period": state["period"],
         "platforms": state["platforms"],
         "catalogue_count": len(state["catalogue"]),
+        "warnings": input_warnings(res),
     }, ensure_ascii=False, indent=2))
     return 0
 
@@ -1765,7 +1893,7 @@ def cmd_sample(args: argparse.Namespace) -> int:
 def cmd_prepare(args: argparse.Namespace) -> int:
     """One-line local preprocessor: catalogue + sample + export compact sampled-only ices_bundle.json."""
     tz = resolve_period_args(args)
-    res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
+    res = load_checked_inputs(args, tz)
     state = build_catalogue_state(
         threads=res.threads,
         input_paths=args.inputs,
@@ -1776,6 +1904,8 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         exclusions=res.exclusions,
         diagnostics=res.diagnostics,
     )
+    if not state["catalogue"]:
+        raise UsageError(f"None of the {len(res.threads)} conversations found is dated {args.start} to {state['period']['cutoff']}, so no bundle was written. Check --year.")
     state = freeze_sample_manifest(
         state=state,
         seed=args.seed,
@@ -1818,6 +1948,7 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         "bundle_bytes": out_path.stat().st_size,
         "sampling": state["sampling"],
         "threads_embedded": len(sampled_threads_dicts),
+        "warnings": input_warnings(res),
     }, ensure_ascii=False, indent=2))
     return 0
 
