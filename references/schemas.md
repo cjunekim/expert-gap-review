@@ -151,7 +151,7 @@ The engine looks up every `quote_verified` of an `ai_chat` scene, and every `sel
 }
 ```
 
-### Rules Checked by the Engine (v1.3.3)
+### Rules Checked by the Engine (v1.3.4)
 - Required non-empty strings: `next_time_move.first_action`, `what_to_watch.a_miss_means`, `sustainability.effort_at_cue`, `sustainability.occasions_in_record` (`OPTION_MOVE_FIELD`, `OPTION_WATCH_FIELD`, `OPTION_SUSTAIN_FIELD`).
 - `seed_scene` is a required object: `scene_id` is an existing scene or `null`, `note` is required (`OPTION_SEED_MISSING`, `OPTION_SEED_NOTE`).
 - `self_image` is a required object (`OPTION_SELF_IMAGE_MISSING`). With `user_words` (a string), `source` is `"review_reply"` or the `scene_id` of an existing scene (`OPTION_SELF_IMAGE_SOURCE`) and `candidate_endings` holds 0–3 strings (`OPTION_SELF_IMAGE_ENDINGS`). Without `user_words` (`null`), `source` is `null` and `candidate_endings` is `[]`; anything else is `OPTION_SELF_IMAGE_NOT_USERS`.

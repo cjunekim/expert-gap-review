@@ -1,4 +1,4 @@
-# expert-gap-review · Year in Review (ICES v1.3.3)
+# expert-gap-review · Year in Review (ICES v1.3.4)
 
 English · [한국어](README.ko.md)
 
@@ -70,13 +70,13 @@ The review begins by asking how you want to work.
 - **A. Use a full data export (`.zip`), recommended.** Upload the `.zip` from Claude, ChatGPT or Gemini (Google Takeout) without unzipping it. You can add exports from several services together. *(Step-by-step instructions: [`references/export-guide.md`](references/export-guide.md))*
 - **B. Start now with the history at hand.** No export: the AI uses the search and history features of the service you are in. Whatever it could not see is listed in the report.
 - **C. Leave the AI conversations out.** The review rests on your mail, calendar, notes or other files.
-- **Whichever you choose, it also looks at Gmail and Google Calendar.** If the AI can read them, it says what it will read and then reads it. If it can't, it asks you to open your calendar (and your sent mail, if you like) and name one to three things for each month.
+- **Whichever you choose, it asks whether to include Gmail and Google Calendar.** Each is your choice, and it reads only what you say yes to. Uploading an export or having a service connected doesn't count as a yes. Leave out one or both and the review still goes ahead. If the AI can't reach them, it asks you to open your calendar (and your sent mail, if you like) and name one to three things for each month.
 
 ---
 
 ## Before you run it
 
-- **Your records go to the AI service.** The review is done by the service you run it in (Claude, ChatGPT or Gemini), so the sampled conversations, and any mail and calendar you connect, are sent there to be read. This is also true in Claude Code and other command-line tools: the engine runs on your computer, but the model does not.
+- **Your records go to the AI service.** The review is done by the service you run it in (Claude, ChatGPT or Gemini), so the sampled conversations, and the mail and calendar if you include them, are sent there to be read. This is also true in Claude Code and other command-line tools: the engine runs on your computer, but the model does not.
 - **An uploaded export goes there whole.** If you attach an export `.zip` to a chat, the service receives all of it, not only the sample. To send less, run [`prepare`](#if-the-chat-cant-run-python-or-your-export-is-too-large) on your computer and upload only the bundle. It holds the full text of the sampled conversations, and the titles and dates of the others from the year.
 - **The output holds real names and quotes.** That goes for the state file (`ices_state.json`), the scene file (`episodes.jsonl`), `report_ir.json` and the HTML report. The report is written for you alone. To share it, ask for people to be called by their roles, and pass the names to `--redact` when building: if any of them is still in the text, the engine refuses to build the report.
 - **A year can hold painful things.** The skill is told not to analyze self-harm, abuse, illness or loss as "expertise", to ask before any of it appears in the report, and to stop the review if you may be in danger. An AI can still get this wrong. You can leave a period or a topic out by saying so at the start.
@@ -117,7 +117,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # Builds the zip and publishes a release
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
-│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.3)
+│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.4)
 ├── references/
 │   ├── export-guide.md            # How to export your data from Gemini, ChatGPT and Claude
 │   ├── fallback-method-b.md       # Procedure when there is no export or no code execution
@@ -154,6 +154,10 @@ The [`LICENSE`](LICENSE) text governs, not this summary. Send requests for permi
 ---
 
 ## Changelog
+
+### v1.3.4 (2026-12-23)
+- **Gmail and Google Calendar are read only after you say yes, each on its own.** With an export attached, the skill used to announce what it would read and begin with the calendar without waiting. On the other routes, not refusing counted as agreeing. Now the conversations are read straight away, and your mail and calendar wait for your answer.
+- If you leave them out, it doesn't ask again, and the review goes ahead without them.
 
 ### v1.3.3 (2026-12-23)
 - Added the Author and Walk & Talk sections to `README.md` and `README.ko.md`.

@@ -25,7 +25,7 @@ Use this protocol when:
    - Freeze this sample list before writing hypotheses.
 3. **Trace change & attribution.**
    - Read available originals rather than stopping at snippets. Revisit threads to see what the user tried, corrected, rejected, abandoned, or reported later.
-   - Check counterexamples and independent records (Gmail, Google Calendar, notes: `S2` item 4 of `SKILL.md`).
+   - Check counterexamples and independent records (Gmail and Google Calendar if the user said yes to each, notes: `S0` and `S2` item 4 of `SKILL.md`).
    - Log extra follow-up searches separately and keep them out of sample frequency estimates. Count each event once.
 4. **Check split-half robustness.**
    - Split the date-sorted episodes into alternating groups (`A`: odd positions, `B`: even positions) spanning the year.
