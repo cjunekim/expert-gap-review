@@ -1,11 +1,11 @@
-# expert-gap-review · Year in Review (ICES v1.3.1)
+# expert-gap-review · Year in Review (ICES v1.3.2)
 
 English · [한국어](README.ko.md)
 
 A year-in-review skill that looks through your records of the year for two people: **the expert you were actually becoming** and **the expert you wanted to become**. It sets them side by side and shows where they met and where they came apart. Works with **Claude, ChatGPT and Gemini**.
 
 - **A value-neutral view of expertise.** It covers growth, and it also covers what we get good at without meaning to: procrastination, avoidance, rationalizing, productive procrastination (polishing side tasks), and taking on obligations nobody needed. It looks for both kinds in what you practiced *and* in what you wanted.
-- **A deterministic engine, with the judgment left to the conversation.** `scripts/ices_engine.py` parses the `.zip` files, draws a stratified sample, tracks what was read in full, checks for names you want kept out, and builds the HTML report. The AI does the interpreting, checks its reading with you before writing anything, and helps you design one thing to try.
+- **A deterministic engine, with the judgment left to the conversation.** `scripts/ices_engine.py` parses the `.zip` files, draws a stratified sample, tracks what was read in full, looks up every quote in the conversation it comes from, checks for names you want kept out, and builds the HTML report. The AI does the interpreting, checks its reading with you before writing anything, and helps you design one thing to try.
 - **Nothing else to install, and a report that is one file.** The engine is a single Python file that uses only the standard library. The report opens without an internet connection and loads nothing from outside: every figure is inline SVG, and the diagrams come with copyable Mermaid source for Obsidian or Markdown. This is about the engine and the report, not your records: the AI service you use does read those ([what it reads](#before-you-run-it)).
 
 See what you get: download [`examples/demo_report_2026.html`](examples/demo_report_2026.html) and open it in a browser. It was built from the made-up conversations in `examples/`.
@@ -100,7 +100,7 @@ python scripts/ices_engine.py inspect \
   examples/demo_gemini_takeout \
   --cutoff 2026-12-20 --tz UTC
 
-# 2) Run all 32 unit, integration and end-to-end tests
+# 2) Run all 40 unit, integration and end-to-end tests
 python tests/test_ices_engine.py
 ```
 
@@ -117,7 +117,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # Builds the zip and publishes a release
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
-│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.1)
+│   └── ices_engine.py             # Single-file engine, standard library only (v1.3.2)
 ├── references/
 │   ├── export-guide.md            # How to export your data from Gemini, ChatGPT and Claude
 │   ├── fallback-method-b.md       # Procedure when there is no export or no code execution
@@ -128,7 +128,7 @@ expert-gap-review/
 │   ├── demo_gemini_takeout/       # Made-up Gemini Takeout export
 │   └── demo_report_2026.html      # Report built by the engine from the three exports above
 └── tests/
-    └── test_ices_engine.py        # 32 automated tests
+    └── test_ices_engine.py        # 40 automated tests
 ```
 
 ---
@@ -144,6 +144,18 @@ The [`LICENSE`](LICENSE) text governs, not this summary. Send requests for permi
 ---
 
 ## Changelog
+
+### v1.3.2 (2026-12-23)
+Fixes from a review of the whole project before publication.
+- **Any year.** The review covers the year you name, or the current year from July on and the previous year before that. A school or fiscal year works too. Titles, the timeline, the view of one year later and file names follow the period. In `report_ir.json`, `end_of_2027_conditional` is now `one_year_later_conditional`; files with the old key still build.
+- **Quotes are looked up.** The engine compares every quote from an AI conversation with that conversation and stops at one that is not there. Where it cannot compare, the report says so. Before, the report called its quotes verified without checking them.
+- **The name check no longer passes in silence.** A `--redact` list that is missing, empty or holds a one-letter name stops the build. Names with an apostrophe, and names in conversation titles, are found.
+- **Painful experiences** (self-harm, abuse, illness, loss) are not analyzed as expertise, and appear only if you want them to.
+- **Google Takeout pages (HTML) in more languages.** Dates written the British, German, French, Spanish, Japanese and other ways are read. Records whose date is still unclear are counted and reported.
+- **Files that cannot be used stop the command.** `prepare` and `catalogue` used to answer "ok" to a missing or damaged export.
+- **Reading several conversations at once** no longer loses progress or damages the state file.
+- The steps for a custom GPT are corrected: `SKILL.md` is too long for its instructions.
+- 40 tests, up from 32.
 
 ### v1.3.1 (2026-12-23)
 - The question every option answers now says what the change is for: *"What is the smallest behavioral change that would force me to reconsider who I am and leave me with a better self-image?"* The rules for choosing an option already worked this way and are unchanged.

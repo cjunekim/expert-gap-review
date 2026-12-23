@@ -1,11 +1,11 @@
-# expert-gap-review · Year in Review (ICES v1.3.1)
+# expert-gap-review · Year in Review (ICES v1.3.2)
 
 [English](README.md) · 한국어
 
 내가 **실제로 되어 가던 전문가**와 **되고 싶었던 전문가**를 한 해의 기록에서 찾아 나란히 놓고, 둘이 만난 곳과 어긋난 곳을 보는 한 해 회고(year in review) 스킬입니다. **Gemini · ChatGPT · Claude** 어디서나 작동합니다.
 
 - **가치중립적 전문성 모델:** 유익한 성장뿐 아니라 **미루기, 회피, 합리화, 생산적 회피(부차적 최적화), 불필요한 의무 생성** 같은 부정적·자기방해적 전문성까지 *실제 되어가던 모습*과 *되고 싶었던 모습* 양쪽에서 균형 있게 다룹니다.
-- **결정론적 엔진 + 질적 코칭 분리:** `scripts/ices_engine.py`가 `.zip` 파싱·층화 표집·완독 추적·익명화 검사·SVG/HTML 보고서 빌드를 처리하고, LLM은 해석·대화형 검증(`Experience`)·실전 실험 설계에 집중합니다.
+- **결정론적 엔진 + 질적 코칭 분리:** `scripts/ices_engine.py`가 `.zip` 파싱·층화 표집·완독 추적·인용 대조·익명화 검사·SVG/HTML 보고서 빌드를 처리하고, LLM은 해석·대화형 검증(`Experience`)·실전 실험 설계에 집중합니다.
 - **더 설치할 것이 없고, 보고서는 파일 하나입니다.** 엔진은 표준 라이브러리만 쓰는 파이썬 파일 하나입니다. 보고서는 인터넷 연결 없이 열리고 외부에서 아무것도 불러오지 않습니다. 그림은 모두 인라인 SVG이고, 도식에는 Obsidian·Markdown용 Mermaid 소스가 접이식으로 함께 있습니다. 이것은 엔진과 보고서에 대한 말입니다. 회고에 쓰는 기록은 AI 서비스가 읽습니다([무엇을 읽는지](#돌리기-전에-알아-둘-것)).
 
 어떤 보고서가 나오는지 보려면 [`examples/demo_report_2026.html`](examples/demo_report_2026.html)을 내려받아 브라우저로 여세요. `examples/`에 있는 지어낸 대화로 만든 영어 보고서입니다. 한국어로 회고하면 한국어 보고서가 나옵니다.
@@ -100,7 +100,7 @@ python scripts/ices_engine.py inspect \
   examples/demo_gemini_takeout \
   --cutoff 2026-12-20 --tz UTC
 
-# 2) 전체 단위·통합·E2E 테스트 실행 (32개 테스트)
+# 2) 전체 단위·통합·E2E 테스트 실행 (40개 테스트)
 python tests/test_ices_engine.py
 ```
 
@@ -117,7 +117,7 @@ expert-gap-review/
 ├── .github/workflows/release.yml # zip을 만들어 Release로 올림
 ├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
 ├── scripts/
-│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.1)
+│   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.2)
 ├── references/
 │   ├── export-guide.md            # Gemini·ChatGPT·Claude .zip 내보내기 가이드
 │   ├── fallback-method-b.md       # 코드 실행/내보내기 없는 환경용 Method B 절차
@@ -128,7 +128,7 @@ expert-gap-review/
 │   ├── demo_gemini_takeout/       # Gemini Takeout 합성 내보내기 (압축을 푼 폴더)
 │   └── demo_report_2026.html      # 위 세 내보내기로 엔진이 만든 보고서
 └── tests/
-    └── test_ices_engine.py        # 32개 자동 검증 테스트 스위트
+    └── test_ices_engine.py        # 40개 자동 검증 테스트 스위트
 ```
 
 ---
@@ -144,6 +144,18 @@ Personal and Nonprofit Use License입니다. 개인은 누구나 목적과 상�
 ---
 
 ## 변경 내역
+
+### v1.3.2 (2026-12-23)
+공개하기 전에 전체를 검토하면서 찾은 문제를 고쳤습니다.
+- **어느 해든 회고할 수 있습니다.** 해를 말하면 그 해를, 말하지 않으면 7월부터는 올해를, 6월까지는 작년을 돌아봅니다. 학년도나 회계연도처럼 두 해에 걸친 기간도 됩니다. 제목, 월별 그림, 한 해 뒤의 전망, 파일 이름이 회고 기간을 따릅니다. `report_ir.json`의 `end_of_2027_conditional`은 `one_year_later_conditional`로 바뀌었고, 예전 이름으로 쓴 파일도 그대로 빌드됩니다.
+- **인용을 원문과 대조합니다.** AI 대화에서 가져온 인용을 그 대화에서 찾아 보고, 없으면 보고서를 만들지 않습니다. 대조할 수 없으면 보고서에 그렇게 적습니다. 전에는 대조하지 않으면서 "검증 인용"이라고 적었습니다.
+- **이름 검사가 말없이 넘어가지 않습니다.** `--redact`에 준 목록이 없거나 비었거나 한 글자짜리 이름이 있으면 보고서를 만들지 않습니다. 아포스트로피가 든 이름과 대화 제목에 있는 이름도 찾습니다.
+- **힘든 경험**(자해, 학대, 병, 사별)은 전문성으로 분석하지 않고, 사용자가 원할 때만 보고서에 넣습니다.
+- **여러 언어의 Google Takeout HTML을 읽습니다.** 영국, 독일, 프랑스, 스페인, 일본 등의 날짜 표기를 읽습니다. 그래도 날짜를 알 수 없는 기록은 몇 개인지 알려 줍니다.
+- **쓸 수 없는 파일이면 멈춥니다.** 전에는 파일이 없거나 깨져도 `prepare`와 `catalogue`가 "ok"라고 했습니다.
+- **여러 대화를 한꺼번에 읽어도** 읽은 기록이 빠지거나 상태 파일이 깨지지 않습니다.
+- Custom GPT 설정 방법을 바로잡았습니다. `SKILL.md`는 지침 칸에 넣기에는 너무 깁니다.
+- 테스트가 32개에서 40개로 늘었습니다.
 
 ### v1.3.1 (2026-12-23)
 - 대안마다 답해야 하는 질문에 그 변화가 무엇을 위한 것인지 적었습니다. *"What is the smallest behavioral change that would force me to reconsider who I am and leave me with a better self-image?"*(나를 다시 생각하게 만들고, 더 나은 셀프 이미지를 갖게 해 줄 가장 작은 행동 변화는 무엇인가?) 대안을 고르는 규칙은 이미 이 뜻대로였고 바뀌지 않았습니다.

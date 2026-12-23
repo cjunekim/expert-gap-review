@@ -46,7 +46,7 @@ try:
 except Exception:  # pragma: no cover
     ZoneInfo = None  # type: ignore
 
-ENGINE_VERSION = "1.3.1"
+ENGINE_VERSION = "1.3.2"
 SCHEMA_VERSION = "1.0"
 
 # The open sentence of an option's self-image line is the same in every report and stands in every option and under
