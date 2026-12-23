@@ -135,7 +135,7 @@ expert-gap-review/
 
 ## Author
 
-I am Changjune Kim, author of 『함께 자라기』 and 『야생 학습』. We become experts at whatever we repeat, but we rarely ask what we are becoming experts at. I built this skill to set the expert you were actually becoming next to the expert you wanted to become, using your records of the year, and to show where the two met and where they came apart. Quotes from your AI conversations are checked against the original conversation, and the skill asks you before it writes the report.
+I am Changjune Kim, author of 『함께 자라기』 and 『야생 학습』. We become experts at whatever we repeat, but we rarely ask what we are becoming experts at. I built this skill to set the expert you were actually becoming next to the expert you wanted to become, using your records of the year, and to show where the two met and where they came apart. Quotes from your AI conversations are checked against the original conversation when you review from a data export, and the skill asks you before it writes the report.
 
 The principle behind this skill is discussed in the Walk & Talk episode "Intelligence Augmentation" (in Korean):
 https://contents.premium.naver.com/cjunekim/growtogether/contents/260125195731333xq
