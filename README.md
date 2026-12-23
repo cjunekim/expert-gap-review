@@ -49,7 +49,7 @@ Menu names were checked in December 2026.
 Not every account can (OpenAI's help page, for one, lists skills for Business, Enterprise, Healthcare and Edu). The review also runs without an install. Unzip the file from step 1 and use what is inside:
 
 - **Any of the three:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my year in review."*
-- **ChatGPT custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
+- **ChatGPT custom GPT or Project:** upload `SKILL.md` and `scripts/ices_engine.py` as files, turn on **Code Interpreter**, and write this in the instructions: *"Open SKILL.md with Python, read all of it, and follow it."* (A custom GPT's instructions hold 8,000 characters, and `SKILL.md` is longer.)
 - **Gemini Gem:** use `SKILL.md` as the instructions and attach `scripts/ices_engine.py`.
 
 ### If the chat can't run Python, or your export is too large

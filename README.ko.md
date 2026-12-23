@@ -49,7 +49,7 @@ git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-
 계정에 따라 스킬을 올리지 못할 수 있습니다(예를 들어 OpenAI 도움말은 스킬을 쓸 수 있는 요금제로 Business, Enterprise, Healthcare, Edu를 듭니다). 설치하지 않고도 회고할 수 있습니다. 1에서 받은 파일의 압축을 풀어 그 안의 파일을 쓰세요.
 
 - **세 서비스 공통:** 새 채팅에 `SKILL.md`, `scripts/ices_engine.py`, 그리고 원한다면 대화 내보내기 `.zip`을 함께 올리고 *"SKILL.md 절차대로 올해 회고를 진행해 줘"*라고 입력하세요.
-- **ChatGPT Custom GPT / 프로젝트:** `SKILL.md` 내용을 지침에 붙여 넣고, `scripts/ices_engine.py`를 지식 파일로 올린 뒤 **Code Interpreter(코드 인터프리터)**를 켜세요.
+- **ChatGPT Custom GPT / 프로젝트:** `SKILL.md`와 `scripts/ices_engine.py`를 파일로 올리고 **Code Interpreter(코드 인터프리터)**를 켠 뒤, 지침에 *"SKILL.md를 파이썬으로 열어 끝까지 읽고 그대로 따라 줘"*라고 적으세요. (Custom GPT의 지침은 8,000자까지인데 `SKILL.md`는 그보다 깁니다.)
 - **Gemini Gem:** `SKILL.md`를 지침으로 등록하고 `scripts/ices_engine.py`를 첨부하세요.
 
 ### 채팅에서 파이썬이 돌지 않거나 내보내기 파일이 너무 크다면
