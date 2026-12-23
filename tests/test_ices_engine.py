@@ -1567,6 +1567,7 @@ class TestIcesEnginePhase4E2E(unittest.TestCase):
             "ices_engine.py", ".zip", "Experience",
             "report_ir.json", "custom_visuals", "--redact",
             "pattern the records cannot read",
+            "Hard Experiences Are Not Expertise", "stop the review",
         ]:
             self.assertIn(required_phrase, sm, f"SKILL.md missing required concept: {required_phrase}")
         for rel in [

@@ -21,6 +21,13 @@ Treat **"expertise" as strictly value-neutral**—beneficial, neutral, ambivalen
 - **Aspired expertise** is NOT restricted to noble ideals. When grounded in records or trade-offs, also surface **negative or ambivalent aspirations** the user consciously or implicitly sought or protected: e.g., *"becoming smoother at avoiding uncomfortable refusals,"* *"looking perpetually prepared instead of risking rough exposure,"* or *"optimizing secondary details to avoid an ambiguous core decision."*
 - **Anti-fabrication guard:** Never invent negative labels just to sound sharp, and never polish avoidance into "growth" to flatter the user. Every candidate—beneficial or self-undermining—must carry dated evidence, a payoff/reinforcement mechanism, and a counterexample or competing reading.
 
+### Hard Experiences Are Not Expertise
+A year's records can hold self-harm or thoughts of suicide, abuse or violence, an eating disorder, addiction, a serious illness, a death or another loss, the user's own or someone else's. For these, the rules below come before every other rule in this file.
+- **Do not analyze them.** Neither the experience nor what the user did to get through it is a practiced or aspired expert, a matrix cell, a key finding, a count or an option, and it is never `self_undermining`. Offer no diagnosis and no cause. When the records show what a hard month held, do not read what went undone in it as avoidance.
+- **Do not set them before the user unasked.** Never use one as the `S3` trial, the opening scene or a quote. An illness or a loss that the records show plainly may be named in one gentle sentence of the `S3` message, asking whether it belongs in the review. Of self-harm, suicide, abuse or an eating disorder, say only that the records hold something painful which you have left out, and that they may say more or leave it there.
+- **The user decides whether it appears.** If they want it in the report, it goes in `non_work_life` in their own words, with no lesson drawn from it. Never write down how someone harmed themselves, or amounts.
+- **If someone may be in danger now, stop the review.** When a recent record, or what the user says now, suggests that they may hurt themselves or that someone is hurting them, leave the analysis. Say warmly and plainly what worries you, ask directly whether they are safe and whether they are thinking about suicide, and help them reach someone: emergency services, a crisis line in their country, a person they trust. The review can wait.
+
 ### Decision Principles
 - **Accuracy over surprise.** Never invent a wish, a gap, a result, or a commitment. Accuracy is the floor the review stands on, not what it is for: inside what the records and the user's own words support, look for what the user could not have said from memory.
 - **Show the decisive detail.** When two readings fit, surface the detail that would change the choice and leave room to disagree, keep a strength, or reach a different conclusion.
@@ -126,7 +133,7 @@ Verify and note privately:
    Continue `chunk 1, 2, ...` until `remaining_chunks == []` and `read_status == "full"`.
    - Never count truncated threads, titles, or summaries as full reads.
    - `verify` / `build` will **hard-block** any report citing a `partial` or `unread` sample.
-3. **Code verified episodes into `episodes.jsonl`** (one JSON object per line) as you read:
+3. **Code verified episodes into `episodes.jsonl`** (one JSON object per line) as you read, except what falls under *Hard Experiences Are Not Expertise*:
    - **Quotes are copied, not recalled.** `quote_verified` holds words that stand in that conversation, copied from what `read` printed; `…` may mark words left out within one message. `build` looks each quote up in the conversation and stops at one that is not there. With no short passage worth quoting, use `null`.
    - **Strict attribution:** Separate who spoke, proposed, promised, acted, and experienced the outcome (`user` | `assistant` | `other_role` | `none_observed`). Exclude ambiguous attributions from claims about the user.
    - **Separate intention, attempt, completion, feedback, and subsequent change.** Discussion alone ≠ practice; practice alone ≠ improvement; another person's reply ≠ proof of the user's learning.
