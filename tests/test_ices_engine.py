@@ -2,6 +2,7 @@
 """Comprehensive test suite for ices_engine.py (Phase 2)."""
 
 import ast
+import argparse
 import datetime as dt
 import json
 from pathlib import Path
@@ -767,7 +768,7 @@ class TestIcesEnginePhase3(unittest.TestCase):
                     "tradeoff_vs_others": "핵심 과업 회피 루프(P1)를 직접 건드리지는 않습니다.",
                 },
             ],
-            "end_of_2027_conditional": {
+            "one_year_later_conditional": {
                 "labeled_hypothetical": True,
                 "if_unchanged": "2027년 말에도 도구와 워크플로는 한층 정교해지지만, 정작 완성하고 싶던 핵심 저작과 프로젝트는 미뤄진 채 남을 가능성이 큽니다.",
                 "if_changed": "거친 초안을 먼저 내놓는 작은 습관이 쌓여, 2027년 말에는 완성된 산출물과 실제 외부 피드백 이력이 눈에 띄게 늘어날 수 있습니다.",
@@ -860,7 +861,7 @@ class TestIcesEnginePhase3(unittest.TestCase):
     def test_14_fail_closed_blocks_bad_valence_incomplete_matrix_and_missing_flags(self):
         self.ir["aspired_experts"][0]["valence"] = "super_hero"
         self.ir["matrix_3x3"].pop()  # missing pair
-        self.ir["end_of_2027_conditional"]["labeled_hypothetical"] = False
+        self.ir["one_year_later_conditional"]["labeled_hypothetical"] = False
         self.ir["closing_proposal"]["framed_as_proposal_not_commitment"] = False
         self.ir["options"][1]["is_recommended"] = True  # now 2 recommended!
         vrep = eng.verify_report(self.state, self.episodes, self.ir)
@@ -868,7 +869,7 @@ class TestIcesEnginePhase3(unittest.TestCase):
         self.assertFalse(vrep["ok"])
         self.assertIn("ASPIRED_BAD_VALENCE", codes)
         self.assertIn("MATRIX_INCOMPLETE", codes)
-        self.assertIn("END2027_NOT_HYPOTHETICAL", codes)
+        self.assertIn("LATER_NOT_HYPOTHETICAL", codes)
         self.assertIn("CLOSING_NOT_PROPOSAL", codes)
         self.assertIn("OPTIONS_REC_COUNT", codes)
 
@@ -1281,6 +1282,46 @@ class TestIcesEnginePhase3(unittest.TestCase):
         codes = {e["code"] for e in eng.verify_report(self.state, self.episodes, self.ir)["errors"]}
         self.assertIn("EPISODE_UNKNOWN_SAMPLE", codes)
 
+    def test_33_report_names_the_period_it_covers_not_a_fixed_year(self):
+        for start, end, title, opts in (
+            ("2031-01-01", "2031-12-31", "2031 Year in Review", ("End of 2031 Fork", "A Conditional View of the End of 2032")),
+            ("2030-09-01", "2031-08-31", "2030–2031 Year in Review", ("Aug 2031 Fork", "A Conditional View of Aug 2032")),
+        ):
+            state = {**self.state, "period": {"start": start, "end": end, "cutoff": end, "tz": "UTC"}}
+            state["platforms"] = {"chatgpt": {"month_distribution": {start[:7]: 2, end[:7]: 3}}}
+            self.ir["language"] = "en"
+            html_text = eng.render_report_html(state, self.episodes, self.ir)
+            engine_text = re.sub("|".join(re.escape(eng._esc(v)) for v in self.ir["one_year_later_conditional"].values() if isinstance(v, str)), "", html_text)
+            self.assertIn(f"<title>{title}", html_text)
+            for label in opts:
+                self.assertIn(label, engine_text)
+            self.assertNotIn("End of 2026", engine_text)
+            self.assertNotIn("End of 2027", engine_text)
+            self.assertIn(f"<title>chatgpt {end[:7]}: 3</title>", html_text)
+            self.assertEqual(eng.verify_html_offline(html_text), [])
+        # A state without a period (Method B) takes the year of its scenes.
+        self.assertEqual(eng.review_period({"method": "B_SEARCH"}, self.episodes), ("2026-01-01", "2026-12-31"))
+        # Files written before v1.3.2 name the year in the key.
+        old_ir = {k: v for k, v in self.ir.items() if k != "one_year_later_conditional"}
+        old_ir["end_of_2027_conditional"] = self.ir["one_year_later_conditional"]
+        self.assertEqual(eng.verify_report(self.state, self.episodes, old_ir)["errors"], [])
+        self.assertIn(eng._esc(old_ir["end_of_2027_conditional"]["if_changed"]), eng.render_report_html(self.state, self.episodes, old_ir))
+
+    def test_34_period_defaults_follow_the_calendar(self):
+        self.assertEqual([eng.default_review_year(dt.date(*d)) for d in ((2026, 12, 23), (2027, 1, 5), (2027, 6, 30), (2027, 7, 1))], [2026, 2026, 2026, 2027])
+
+        def period(**given):
+            args = argparse.Namespace(**{**dict(year=None, start=None, end=None, cutoff=None, tz="UTC"), **given})
+            eng.resolve_period_args(args)
+            return args.start, args.end
+
+        self.assertEqual(period(year=2024), ("2024-01-01", "2024-12-31"))
+        self.assertEqual(period(cutoff="2025-11-30"), ("2025-01-01", "2025-12-31"))
+        self.assertEqual(period(start="2024-09-01", end="2025-08-31"), ("2024-09-01", "2025-08-31"))
+        for bad in (dict(cutoff="2024-05-01", year=2025), dict(start="2025-13-01"), dict(tz="New York"), dict(year=2999)):
+            with self.assertRaises(eng.UsageError):
+                period(**bad)
+
 
 class TestIcesEnginePhase4E2E(unittest.TestCase):
     def setUp(self):
@@ -1394,7 +1435,7 @@ class TestIcesEnginePhase4E2E(unittest.TestCase):
                 "what_to_watch": {"early_sign": "주 2회 착수", "a_miss_means": "한 번 놓친 것은 그날 하루의 일", "cannot_prove": "최종 품질", "stop_or_adjust_rule": "2주 뒤 5분으로 축소"},
                 "is_recommended": True, "tradeoff_vs_others": "단독 실행 가능.",
             }],
-            "end_of_2027_conditional": {"labeled_hypothetical": True, "if_unchanged": "지연 누적", "if_changed": "완결 누적", "what_could_invalidate": "환경 급변"},
+            "one_year_later_conditional": {"labeled_hypothetical": True, "if_unchanged": "지연 누적", "if_changed": "완결 누적", "what_could_invalidate": "환경 급변"},
             "closing_proposal": {"return_to_opening_cue": "설정 창으로 손이 갈 때", "first_person_draft": "나는 15분 초안을 먼저 쓰겠다.", "framed_as_proposal_not_commitment": True},
         }
         eng.save_json(ir_p, ir)

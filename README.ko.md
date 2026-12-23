@@ -1,4 +1,4 @@
-# expert-gap-review · 2026 Year in Review (ICES v1.3.1)
+# expert-gap-review · Year in Review (ICES v1.3.1)
 
 [English](README.md) · 한국어
 
@@ -20,7 +20,7 @@
 git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-gap-review
 ```
 
-세션을 새로 열거나 `/reload-skills`를 실행한 뒤, `/expert-gap-review`나 *"2026년 회고해 줘"*로 시작합니다. 엔진은 Python 3.9 이상이면 되고, 따로 설치할 패키지는 없습니다.
+세션을 새로 열거나 `/reload-skills`를 실행한 뒤, `/expert-gap-review`나 *"올해 회고해 줘"*로 시작합니다. 엔진은 Python 3.9 이상이면 되고, 따로 설치할 패키지는 없습니다.
 
 **Codex CLI와 Gemini CLI:** 각 도구의 스킬 폴더에 같은 방법으로 받습니다(Gemini CLI는 `~/.gemini/skills/expert-gap-review`).
 
@@ -40,7 +40,7 @@ git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-
 | **ChatGPT** | **Plugins → Skills → Add → Upload from your computer**. 파일 검사가 끝나야 쓸 수 있습니다. |
 | **Gemini** | [gemini.google.com](https://gemini.google.com)에서 **Customize → Skills → Create → Upload**. `.zip`을 받지 않으면 압축을 푼 폴더를 고르세요. |
 
-**3. 시작합니다.** 새 채팅에서 *"2026년 회고해 줘"*라고 입력하세요.
+**3. 시작합니다.** 새 채팅에서 *"올해 회고해 줘"*라고 입력하세요. 다른 해를 돌아보려면 *"2025년 회고해 줘"*처럼 해를 말하면 됩니다.
 
 메뉴 이름은 2026년 12월에 확인했습니다.
 
@@ -48,7 +48,7 @@ git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-
 
 계정에 따라 스킬을 올리지 못할 수 있습니다(예를 들어 OpenAI 도움말은 스킬을 쓸 수 있는 요금제로 Business, Enterprise, Healthcare, Edu를 듭니다). 설치하지 않고도 회고할 수 있습니다. 1에서 받은 파일의 압축을 풀어 그 안의 파일을 쓰세요.
 
-- **세 서비스 공통:** 새 채팅에 `SKILL.md`, `scripts/ices_engine.py`, 그리고 원한다면 대화 내보내기 `.zip`을 함께 올리고 *"SKILL.md 절차대로 2026년 회고를 진행해 줘"*라고 입력하세요.
+- **세 서비스 공통:** 새 채팅에 `SKILL.md`, `scripts/ices_engine.py`, 그리고 원한다면 대화 내보내기 `.zip`을 함께 올리고 *"SKILL.md 절차대로 올해 회고를 진행해 줘"*라고 입력하세요.
 - **ChatGPT Custom GPT / 프로젝트:** `SKILL.md` 내용을 지침에 붙여 넣고, `scripts/ices_engine.py`를 지식 파일로 올린 뒤 **Code Interpreter(코드 인터프리터)**를 켜세요.
 - **Gemini Gem:** `SKILL.md`를 지침으로 등록하고 `scripts/ices_engine.py`를 첨부하세요.
 

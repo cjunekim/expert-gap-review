@@ -248,6 +248,68 @@ def to_iso_utc(ts: Optional[dt.datetime]) -> Optional[str]:
     return ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+class UsageError(Exception):
+    """A mistake in how the engine was called or in what it was given: printed as one JSON message, exit code 2."""
+
+
+def default_review_year(today: Optional[dt.date] = None) -> int:
+    """The review year IS the current year from July on, and the previous year in the first half of a year."""
+    d = today or dt.date.today()
+    return d.year if d.month >= 7 else d.year - 1
+
+
+def resolve_period_args(args: argparse.Namespace) -> dt.tzinfo:
+    """Fill in args.start and args.end for the review year and check them. The year is the one given (--year, or the
+    year of --start, --end or --cutoff), or default_review_year()."""
+    try:
+        tz = resolve_timezone(args.tz)
+    except ValueError as e:
+        raise UsageError(str(e)) from None
+    for name in ("start", "end", "cutoff"):
+        value = getattr(args, name)
+        if value:
+            try:
+                dt.date.fromisoformat(value)
+            except ValueError:
+                raise UsageError(f"--{name} must be a date like 2026-12-31, got '{value}'.") from None
+    given = args.start or args.end or args.cutoff
+    year = args.year or (int(given[:4]) if given else default_review_year(dt.datetime.now(tz).date()))
+    args.start = args.start or f"{year}-01-01"
+    args.end = args.end or f"{max(year, int(args.start[:4]))}-12-31"
+    last_day = min(args.cutoff or dt.datetime.now(tz).date().isoformat(), args.end)
+    if last_day < args.start:
+        raise UsageError(f"The review period starts on {args.start} but stops on {last_day}. Check --year, --start, --end and --cutoff.")
+    return tz
+
+
+def review_period(state: Dict[str, Any], episodes: Sequence[Dict[str, Any]] = ()) -> Tuple[str, str]:
+    """The (start, end) dates of the review: the state's period, or the calendar year of the latest dated scene when
+    the state holds none."""
+    period = state.get("period") or {}
+    start = period.get("start")
+    if start:
+        return start, period.get("end") or period.get("cutoff") or f"{start[:4]}-12-31"
+    years = [str(ep.get("date"))[:4] for ep in episodes if re.match(r"^\d{4}-", str(ep.get("date") or ""))]
+    year = max(years) if years else str(default_review_year())
+    return f"{year}-01-01", f"{year}-12-31"
+
+
+def year_label(start: str, end: str) -> str:
+    return start[:4] if start[:4] == end[:4] else f"{start[:4]}–{end[:4]}"
+
+
+MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def end_label(end: str, is_ko: bool, years_later: int = 0) -> str:
+    """The name of the moment the period ends (or that many years later): 'End of 2026', or 'Jun 2027' for a period
+    that does not end in December."""
+    year, month = int(end[:4]) + years_later, int(end[5:7])
+    if month == 12:
+        return f"{year}년 말" if is_ko else f"End of {year}"
+    return f"{year}년 {month}월" if is_ko else f"{MONTHS_EN[month - 1]} {year}"
+
+
 def make_period_bounds(
     start_date: str, end_date: str, cutoff_date: Optional[str], tz: dt.tzinfo
 ) -> Tuple[dt.datetime, dt.datetime, str]:
@@ -1407,7 +1469,7 @@ def build_catalogue_state(
 
 def freeze_sample_manifest(
     state: Dict[str, Any],
-    seed: int = 2026,
+    seed: Optional[int] = None,
     ratio: float = 0.33,
     max_sample_per_platform: int = 36,
     force: bool = False,
@@ -1417,6 +1479,9 @@ def freeze_sample_manifest(
         raise RuntimeError(
             "Sample manifest is already frozen. Refusing to resample without --force."
         )
+
+    if seed is None:  # the review year, so that each year draws its own sample
+        seed = int(review_period(state)[0][:4])
 
     cat_by_plat: Dict[str, List[Dict[str, Any]]] = {}
     for item in state.get("catalogue", []):
@@ -1624,7 +1689,7 @@ def load_json(path: Path) -> Any:
 # =============================================================================
 
 def cmd_inspect(args: argparse.Namespace) -> int:
-    tz = resolve_timezone(args.tz)
+    tz = resolve_period_args(args)
     res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
     start_utc, cutoff_utc, eff_cutoff = make_period_bounds(args.start, args.end, args.cutoff, tz)
 
@@ -1652,7 +1717,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 
 
 def cmd_catalogue(args: argparse.Namespace) -> int:
-    tz = resolve_timezone(args.tz)
+    tz = resolve_period_args(args)
     res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
     state = build_catalogue_state(
         threads=res.threads,
@@ -1698,7 +1763,7 @@ def cmd_sample(args: argparse.Namespace) -> int:
 
 def cmd_prepare(args: argparse.Namespace) -> int:
     """One-line local preprocessor: catalogue + sample + export compact sampled-only ices_bundle.json."""
-    tz = resolve_timezone(args.tz)
+    tz = resolve_period_args(args)
     res = load_inputs(args.inputs, tz=tz, session_gap_minutes=args.gemini_session_gap)
     state = build_catalogue_state(
         threads=res.threads,
@@ -1826,7 +1891,7 @@ REQUIRED_HTML_ANCHORS = [
     "non-work",
     "year-story",
     "options",
-    "end-2027",
+    "one-year-later",
     "closing",
     "appendix",
 ]
@@ -1941,6 +2006,15 @@ def _scan_object_for_pii(obj: Any, terms: Sequence[str], path: str = "$") -> Lis
     return violations
 
 
+def one_year_later(ir: Dict[str, Any]) -> Tuple[str, Any]:
+    """The conditional view of one year after the period, with the key it was found under. Files written before v1.3.2
+    name the year in the key (end_of_2027_conditional)."""
+    key = "one_year_later_conditional"
+    if key not in ir:
+        key = next((k for k in ir if re.match(r"^end_of_\d{4}_conditional$", str(k))), key)
+    return key, ir.get(key)
+
+
 def _is_non_empty_str(val: Any) -> bool:
     return isinstance(val, str) and bool(val.strip())
 
@@ -1975,8 +2049,8 @@ def verify_report(
 
     method = state.get("method", "A_EXPORT")
     period = state.get("period") or {}
-    p_start = period.get("start", "2026-01-01")
-    p_cutoff = period.get("cutoff", period.get("end", "2026-12-31"))
+    p_start, p_end = review_period(state, episodes)
+    p_cutoff = period.get("cutoff") or p_end
 
     # 1. Validate episodes.jsonl
     ep_by_id: Dict[str, Dict[str, Any]] = {}
@@ -2318,16 +2392,16 @@ def verify_report(
         if rec_count != 1:
             err("OPTIONS_REC_COUNT", "options", f"Exactly 1 option must have is_recommended=true, got {rec_count}.")
 
-    # 9. Conditional 2027 & Closing proposal
-    e27 = ir.get("end_of_2027_conditional")
-    if not isinstance(e27, dict):
-        err("END2027_MISSING", "end_of_2027_conditional", "end_of_2027_conditional object is required.")
+    # 9. Conditional view of one year later & closing proposal
+    later_key, later = one_year_later(ir)
+    if not isinstance(later, dict):
+        err("LATER_MISSING", later_key, f"{later_key} object is required.")
     else:
-        if e27.get("labeled_hypothetical") is not True:
-            err("END2027_NOT_HYPOTHETICAL", "end_of_2027_conditional.labeled_hypothetical", "labeled_hypothetical must be true.")
+        if later.get("labeled_hypothetical") is not True:
+            err("LATER_NOT_HYPOTHETICAL", f"{later_key}.labeled_hypothetical", "labeled_hypothetical must be true.")
         for k in ("if_unchanged", "if_changed", "what_could_invalidate"):
-            if not _is_non_empty_str(e27.get(k)):
-                err("END2027_FIELD", f"end_of_2027_conditional.{k}", f"Missing {k}.")
+            if not _is_non_empty_str(later.get(k)):
+                err("LATER_FIELD", f"{later_key}.{k}", f"Missing {k}.")
 
     cp = ir.get("closing_proposal")
     if not isinstance(cp, dict):
@@ -2593,13 +2667,14 @@ def render_activity_timeline_svg(
     episodes: List[Dict[str, Any]],
     is_ko: bool,
 ) -> str:
-    """Render 12-month stacked platform activity + gap bands + cited episode density SVG.
+    """Render stacked platform activity for each month of the period + gap bands + cited episode density SVG.
 
     The timeline IS empty ('') where it has no counts to draw: no sources, or every source's count in the period's
-    twelve months zero."""
-    period = state.get("period") or {}
-    year = str(period.get("start", "2026-01-01"))[:4]
-    months = [f"{year}-{m:02d}" for m in range(1, 13)]
+    months zero."""
+    start, end = review_period(state, episodes)
+    first = int(start[:4]) * 12 + int(start[5:7]) - 1
+    last = int(end[:4]) * 12 + int(end[5:7]) - 1
+    months = [f"{i // 12}-{i % 12 + 1:02d}" for i in range(first, last + 1)]
     platforms = sorted((state.get("platforms") or {}).keys())
 
     totals = {m: 0 for m in months}
@@ -2631,7 +2706,7 @@ def render_activity_timeline_svg(
     pad_l, pad_r, pad_t, pad_b = 42, 20, 34, 52
     plot_w = width - pad_l - pad_r
     plot_h = height - pad_t - pad_b
-    col_w = plot_w / 12.0
+    col_w = plot_w / len(months)
     bar_w = min(32.0, col_w * 0.62)
 
     svg: List[str] = [
@@ -2668,8 +2743,12 @@ def render_activity_timeline_svg(
         if ep_c > 0:
             svg.append(f'<circle cx="{cx:.1f}" cy="{pad_t + plot_h + 28:.1f}" r="{min(6.5, 3.2 + ep_c * 0.9):.1f}" fill="#1F2421"><title>{m}: {ep_c} episodes</title></circle>')
 
-        m_lbl = f"{idx + 1}월" if is_ko else ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][idx]
-        svg.append(f'<text x="{cx:.1f}" y="{pad_t + plot_h + 15:.1f}" text-anchor="middle" font-size="10.5" fill="#4B5563">{m_lbl}</text>')
+        month_no = int(m[5:])
+        m_lbl = f"{month_no}월" if is_ko else MONTHS_EN[month_no - 1]
+        if start[:4] != end[:4] and (idx == 0 or month_no == 1):
+            m_lbl += f" ’{m[2:4]}"
+        if idx % math.ceil(len(months) / 14) == 0:
+            svg.append(f'<text x="{cx:.1f}" y="{pad_t + plot_h + 15:.1f}" text-anchor="middle" font-size="10.5" fill="#4B5563">{m_lbl}</text>')
 
     lx = pad_l
     for plat in platforms:
@@ -2762,15 +2841,15 @@ def render_matrix_mermaid(ir: Dict[str, Any], is_ko: bool) -> str:
     return "\n".join(lines)
 
 
-def render_2027_bifurcation_visual(ir: Dict[str, Any], is_ko: bool) -> Tuple[str, str]:
-    """Render conditional End-of-2027 two-path SVG + derived Mermaid."""
-    e27 = ir.get("end_of_2027_conditional") or {}
+def render_one_year_later_visual(ir: Dict[str, Any], end: str, is_ko: bool) -> Tuple[str, str]:
+    """Render the two conditional paths from the end of the period to one year later: SVG + derived Mermaid."""
+    later = one_year_later(ir)[1] or {}
     rec_opt = next((o for o in (ir.get("options") or []) if o.get("is_recommended")), None)
     move_short = (rec_opt.get("heading_judgment") if rec_opt else ("추천 실험 반복" if is_ko else "Repeat recommended move"))
 
     w, h = 680, 246
     badge = "가정 시나리오 (HYPOTHETICAL)" if is_ko else "HYPOTHETICAL SCENARIOS"
-    root_lbl = "2026년 말 분기점" if is_ko else "End of 2026 Fork"
+    root_lbl = f"{end_label(end, is_ko)} " + ("분기점" if is_ko else "Fork")
     p_a_ttl = "경로 A · 현재 패턴 유지 시" if is_ko else "Path A · If Current Pattern Continues"
     move_disp = (move_short[:21].rstrip() + "…") if len(move_short) > 22 else move_short
     p_b_ttl = f"경로 B · 추천 실험 반복 시 ({move_disp})" if is_ko else f"Path B · If Move Repeated ({move_disp})"
@@ -2790,17 +2869,17 @@ def render_2027_bifurcation_visual(ir: Dict[str, Any], is_ko: bool) -> Tuple[str
         '<path d="M 170 138 C 215 138, 215 180, 260 180" fill="none" stroke="#1B5E3F" stroke-width="2" marker-end="url(#arr-b)"/>',
         '<rect x="266" y="34" width="394" height="86" rx="8" fill="#FEF7E7" stroke="#EED08E" stroke-width="1.2"/>',
         f'<text x="280" y="54" font-size="11" font-weight="700" fill="#8A530B">{_esc(p_a_ttl)}</text>',
-        _svg_multiline_text(280, 84, _wrap_svg_lines(e27.get("if_unchanged", ""), 40, 3), font_size=11.5, line_height=15, fill="#1F2421", anchor="start", weight="400"),
+        _svg_multiline_text(280, 84, _wrap_svg_lines(later.get("if_unchanged", ""), 40, 3), font_size=11.5, line_height=15, fill="#1F2421", anchor="start", weight="400"),
         '<rect x="266" y="138" width="394" height="86" rx="8" fill="#E9F5EE" stroke="#9CD3B4" stroke-width="1.2"/>',
         f'<text x="280" y="158" font-size="11" font-weight="700" fill="#1B5E3F">{_esc(p_b_ttl)}</text>',
-        _svg_multiline_text(280, 188, _wrap_svg_lines(e27.get("if_changed", ""), 40, 3), font_size=11.5, line_height=15, fill="#1F2421", anchor="start", weight="400"),
+        _svg_multiline_text(280, 188, _wrap_svg_lines(later.get("if_changed", ""), 40, 3), font_size=11.5, line_height=15, fill="#1F2421", anchor="start", weight="400"),
         "</svg>",
     ]
 
     mmd = "\n".join([
         "flowchart LR",
-        f'    NOW["{_mermaid_escape(root_lbl)}"] -.->|"{_mermaid_escape("유지" if is_ko else "Unchanged")}"| A["{_mermaid_escape(e27.get("if_unchanged", ""), 64)}"]',
-        f'    NOW ==>|"{_mermaid_escape("실험 반복" if is_ko else "Repeat move")}"| B["{_mermaid_escape(e27.get("if_changed", ""), 64)}"]',
+        f'    NOW["{_mermaid_escape(root_lbl)}"] -.->|"{_mermaid_escape("유지" if is_ko else "Unchanged")}"| A["{_mermaid_escape(later.get("if_unchanged", ""), 64)}"]',
+        f'    NOW ==>|"{_mermaid_escape("실험 반복" if is_ko else "Repeat move")}"| B["{_mermaid_escape(later.get("if_changed", ""), 64)}"]',
     ])
     return "".join(svg), mmd
 
@@ -3248,7 +3327,8 @@ def render_report_html(
     lang = str(ir.get("language") or "ko").lower()
     is_ko = lang.startswith("ko")
     period = state.get("period") or {}
-    year = str(period.get("start", "2026-01-01"))[:4]
+    p_start, p_end = review_period(state, episodes)
+    year = year_label(p_start, p_end)
     ep_by_id = {ep["scene_id"]: ep for ep in episodes if isinstance(ep, dict) and ep.get("scene_id")}
     manifest_by_id = {m["sample_id"]: m for m in (state.get("manifest") or []) if isinstance(m, dict) and m.get("sample_id")}
 
@@ -3290,8 +3370,9 @@ def render_report_html(
     t_q3 = "3. 두 흐름은 어디서 만나고 어디서 어긋났는가?" if is_ko else "3. Where did the two meet or differ?"
     t_nw = "전문가 프레임 바깥에서 온전히 살아낸 삶" if is_ko else "Life Outside the Expert Frame"
     t_story = f"{year}년 나의 한 해 되짚기 (수정 가능한 초안)" if is_ko else f"Recognizing {year} (Draft to Revise)"
-    t_opts = "2027년을 위한 하나의 작은 변화 — 대안" if is_ko else "Alternatives for One Small Change"
-    t_2027 = "2027년 말의 조건부 전망 (가정 시나리오)" if is_ko else "A Conditional View of the End of 2027 (Hypothetical)"
+    t_opts = "다음 한 해를 위한 하나의 작은 변화 — 대안" if is_ko else "Alternatives for One Small Change"
+    later_lbl = end_label(p_end, is_ko, years_later=1)
+    t_later = f"{later_lbl}의 조건부 전망 (가정 시나리오)" if is_ko else f"A Conditional View of {later_lbl.replace('End of', 'the End of')} (Hypothetical)"
     t_close = "하나의 결정으로 이야기 닫기" if is_ko else "End the Story with One Decision"
     t_app = "부록 · 자료 범위, 표집 완결성 및 근거 장면 색인" if is_ko else "Appendix · Coverage, Completion & Scene Index"
 
@@ -3487,15 +3568,15 @@ def render_report_html(
     rec_opt = next((o for o in (ir.get("options") or []) if isinstance(o, dict) and o.get("is_recommended")), None)
     first_move_html = _first_move_html(rec_opt, is_ko) if rec_opt else ""
 
-    e27 = ir.get("end_of_2027_conditional") or {}
-    svg_2027, mmd_2027 = render_2027_bifurcation_visual(ir, is_ko)
-    end2027_html = (
+    later = one_year_later(ir)[1] or {}
+    svg_later, mmd_later = render_one_year_later_visual(ir, p_end, is_ko)
+    later_html = (
         f'<div class="card">'
         f'<div class="badge-row"><span class="badge badge-draft">{"가정 시나리오 · 예측이 아님" if is_ko else "Hypothetical · Not a prediction"}</span></div>'
-        f'{svg_2027}{_mermaid_details_html(mmd_2027, is_ko)}'
-        f'<p><span class="field-label">{"현재 패턴이 이어진다면" if is_ko else "If current pattern continues"}:</span> {_esc(e27.get("if_unchanged", ""))}</p>'
-        f'<p><span class="field-label">{"추천 실험을 반복한다면" if is_ko else "If recommended change is repeated"}:</span> {_esc(e27.get("if_changed", ""))}</p>'
-        f'<div class="doubt-box"><strong>{"이 비교를 무효화할 수 있는 변수" if is_ko else "What could invalidate this comparison"}:</strong> {_esc(e27.get("what_could_invalidate", ""))}</div>'
+        f'{svg_later}{_mermaid_details_html(mmd_later, is_ko)}'
+        f'<p><span class="field-label">{"현재 패턴이 이어진다면" if is_ko else "If current pattern continues"}:</span> {_esc(later.get("if_unchanged", ""))}</p>'
+        f'<p><span class="field-label">{"추천 실험을 반복한다면" if is_ko else "If recommended change is repeated"}:</span> {_esc(later.get("if_changed", ""))}</p>'
+        f'<div class="doubt-box"><strong>{"이 비교를 무효화할 수 있는 변수" if is_ko else "What could invalidate this comparison"}:</strong> {_esc(later.get("what_could_invalidate", ""))}</div>'
         f'</div>'
     )
 
@@ -3603,7 +3684,7 @@ def render_report_html(
       <div class="eyebrow">{t_eyebrow}</div>
       <h1>{_esc(t_title)}</h1>
       <div class="meta-strip">
-        <span><strong>{"기간" if is_ko else "Period"}:</strong> {_esc(period.get("start", ""))} ~ {_esc(period.get("cutoff", ""))} ({_esc(period.get("tz", "UTC"))})</span>
+        <span><strong>{"기간" if is_ko else "Period"}:</strong> {_esc(p_start)} ~ {_esc(period.get("cutoff") or p_end)} ({_esc(period.get("tz", "UTC"))})</span>
         <span><strong>{"방법" if is_ko else "Method"}:</strong> {_esc(state.get("method", "A_EXPORT"))} · seed={_esc(samp_meta.get("seed", "-"))}</span>
         <span><strong>{"엔진" if is_ko else "Engine"}:</strong> ices_engine {_esc(ENGINE_VERSION)}</span>
       </div>
@@ -3614,7 +3695,7 @@ def render_report_html(
         <a href="#non-work">{"비업무 삶" if is_ko else "Life Outside Work"}</a>
         <a href="#year-story">{"한 해 서사" if is_ko else "Year Narrative"}</a>
         <a href="#options">{"대안" if is_ko else "Options"}</a>
-        <a href="#end-2027">{"2027 전망" if is_ko else "End of 2027"}</a>
+        <a href="#one-year-later">{_esc(later_lbl)}{" 전망" if is_ko else ""}</a>
         <a href="#closing">{"하나의 결정" if is_ko else "One Decision"}</a>
         <a href="#appendix">{"부록·근거" if is_ko else "Appendix"}</a>
       </nav>
@@ -3674,9 +3755,9 @@ def render_report_html(
       {"".join(opt_cards)}
     </section>
 
-    <section id="end-2027">
-      <h2>{_esc(t_2027)}</h2>
-      {end2027_html}
+    <section id="one-year-later">
+      <h2>{_esc(t_later)}</h2>
+      {later_html}
     </section>
 
     <section id="closing">
@@ -3781,7 +3862,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         }, ensure_ascii=False, indent=2))
         return 2
 
-    out_path = Path(args.out)
+    out_path = Path(args.out or f"report_{year_label(*review_period(state, episodes)).replace('–', '-')}.html")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(rendered, encoding="utf-8")
 
@@ -3806,8 +3887,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     def _add_period_args(sp: argparse.ArgumentParser) -> None:
-        sp.add_argument("--start", default="2026-01-01", help="Period start date YYYY-MM-DD")
-        sp.add_argument("--end", default="2026-12-31", help="Period end date YYYY-MM-DD")
+        sp.add_argument("--year", type=int, default=None, help="Year to review (default: this year from July on, last year before that)")
+        sp.add_argument("--start", default=None, help="Period start date YYYY-MM-DD (default: January 1 of the year)")
+        sp.add_argument("--end", default=None, help="Period end date YYYY-MM-DD (default: December 31 of the year)")
         sp.add_argument("--cutoff", default=None, help="Cutoff date YYYY-MM-DD (default: min(today, end))")
         sp.add_argument("--tz", default="Asia/Seoul", help="Timezone IANA name or offset (e.g. Asia/Seoul, +09:00)")
         sp.add_argument("--gemini-session-gap", type=int, default=30, help="Minutes gap for Gemini Takeout sessionizer")
@@ -3825,7 +3907,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp_smp = sub.add_parser("sample", help="Draw seeded month-stratified sample and freeze manifest.")
     sp_smp.add_argument("--state", default="ices_state.json")
-    sp_smp.add_argument("--seed", type=int, default=2026)
+    sp_smp.add_argument("--seed", type=int, default=None, help="Sampling seed (default: the review year)")
     sp_smp.add_argument("--ratio", type=float, default=0.33)
     sp_smp.add_argument("--max-sample", type=int, default=36)
     sp_smp.add_argument("--force", action="store_true", help="Overwrite an already frozen manifest")
@@ -3835,7 +3917,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_prep.add_argument("inputs", nargs="+")
     sp_prep.add_argument("--out", default="ices_bundle.json")
     sp_prep.add_argument("--state", default=None, help="Optional state file output path")
-    sp_prep.add_argument("--seed", type=int, default=2026)
+    sp_prep.add_argument("--seed", type=int, default=None, help="Sampling seed (default: the review year)")
     sp_prep.add_argument("--ratio", type=float, default=0.33)
     sp_prep.add_argument("--max-sample", type=int, default=25)
     _add_period_args(sp_prep)
@@ -3864,7 +3946,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_bld.add_argument("--state", required=True)
     sp_bld.add_argument("--episodes", required=True)
     sp_bld.add_argument("--ir", required=True)
-    sp_bld.add_argument("--out", default="report_2026.html")
+    sp_bld.add_argument("--out", default=None, help="Output file (default: report_<year>.html)")
     sp_bld.add_argument("--redact", default=None, help="Optional redaction map/list file (JSON or lines)")
     sp_bld.add_argument("--redact-term", action="append", default=None, help="Additional forbidden term (repeatable)")
     sp_bld.set_defaults(func=cmd_build)
@@ -3876,7 +3958,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     _configure_stdio_utf8()
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except UsageError as e:
+        print(json.dumps({"status": "error", "message": str(e)}, ensure_ascii=False, indent=2))
+        return 2
 
 
 if __name__ == "__main__":

@@ -56,7 +56,9 @@ Open the `.zip` and take out only the conversation file. It is usually a few MB.
 With Python 3.9 or later, this command writes an `ices_bundle.json` of a few hundred KB that holds the full text of a fixed-seed sample, and the titles and dates of the other conversations from the year. Upload that one file to Gemini, ChatGPT or Claude.
 
 ```bash
-python scripts/ices_engine.py prepare my_export.zip --out ices_bundle.json --cutoff 2026-12-31 --tz America/New_York --max-sample 20
+python scripts/ices_engine.py prepare my_export.zip --out ices_bundle.json --tz America/New_York --max-sample 20
 ```
+
+The command reviews the current year from July on, and the previous year from January to June. To choose another one, add `--year 2025`, or a span such as `--start 2025-09-01 --end 2026-08-31`.
 
 Replace `America/New_York` with your own time zone. Without `--tz` the engine assumes `Asia/Seoul`, and conversations held near midnight can land on the wrong day.

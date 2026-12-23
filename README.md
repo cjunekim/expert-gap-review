@@ -1,4 +1,4 @@
-# expert-gap-review · 2026 Year in Review (ICES v1.3.1)
+# expert-gap-review · Year in Review (ICES v1.3.1)
 
 English · [한국어](README.ko.md)
 
@@ -20,7 +20,7 @@ Clone the repository into your personal skills folder:
 git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-gap-review
 ```
 
-Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *"Let's do my 2026 year in review."* The engine needs Python 3.9 or later and nothing else.
+Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *"Let's do my year in review."* The engine needs Python 3.9 or later and nothing else.
 
 **Codex CLI and Gemini CLI:** clone it into that tool's own skills folder instead (for Gemini CLI, `~/.gemini/skills/expert-gap-review`).
 
@@ -40,7 +40,7 @@ All three take a skill as one `.zip` file in the same format.
 | **ChatGPT** | **Plugins → Skills → Add → Upload from your computer**. ChatGPT scans the file before you can use it. |
 | **Gemini** | On [gemini.google.com](https://gemini.google.com), **Customize → Skills → Create → Upload**. If it refuses the `.zip`, choose the unzipped folder instead. |
 
-**3. Start.** Open a new chat and type *"Let's do my 2026 year in review."*
+**3. Start.** Open a new chat and type *"Let's do my year in review."* To review a particular year, name it: *"my 2025 year in review."*
 
 Menu names were checked in December 2026.
 
@@ -48,7 +48,7 @@ Menu names were checked in December 2026.
 
 Not every account can (OpenAI's help page, for one, lists skills for Business, Enterprise, Healthcare and Edu). The review also runs without an install. Unzip the file from step 1 and use what is inside:
 
-- **Any of the three:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my 2026 year in review."*
+- **Any of the three:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my year in review."*
 - **ChatGPT custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
 - **Gemini Gem:** use `SKILL.md` as the instructions and attach `scripts/ices_engine.py`.
 

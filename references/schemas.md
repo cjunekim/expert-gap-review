@@ -11,7 +11,7 @@ All files must be UTF-8 encoded. `ices_engine.py build` runs `verify` fail-close
   "scene_id": "E-20260314-01",
   "sample_id": "S-001",
   "source": "ai_chat (default when absent) | calendar | mail | user_account | other_record",
-  "source_note": "Required unless source is ai_chat: how the scene is known, e.g. 'Google Calendar entry, read through the connector' or 'told by the user on 2026-12-22 from their own calendar'",
+  "source_note": "Required unless source is ai_chat: how the scene is known, e.g. 'Google Calendar entry, read through the connector' or 'told by the user on <date> from their own calendar'",
   "date": "2026-03-14",
   "domain": "work | non_work | mixed",
   "attribution": {
@@ -134,7 +134,7 @@ A scene read from an AI conversation points at its sampled conversation (`sample
       "tradeoff_vs_others": "..."
     }
   ],
-  "end_of_2027_conditional": {
+  "one_year_later_conditional": {
     "labeled_hypothetical": true,
     "if_unchanged": "...",
     "if_changed": "...",
@@ -162,6 +162,7 @@ A scene read from an AI conversation points at its sampled conversation (`sample
 - After each `first_action` the engine prints one fixed note: that part is done once and is meant to make the user's self-image significantly better at once, so that keeping the action up gets easier; from the second time on only `observable_action` repeats.
 - Each scene's card is printed once, at the first place in reading order that cites it (anchor `card-<scene_id>`); later places link to it.
 - A table or a figure with nothing in it is left out: the coverage table when the state file holds no per-source rows, the activity timeline when it has no counts to draw.
+- `one_year_later_conditional` looks at the moment one year after the review period ends. The engine names that moment from the state's period (`End of 2027` for a review of 2026) and uses the same period for the title, the timeline and the default file name. The old key `end_of_2027_conditional` still builds (`LATER_MISSING`, `LATER_NOT_HYPOTHETICAL`, `LATER_FIELD`).
 - A `report_ir.json` written for v1.0.0 lacks the option fields and does not build. One written for v1.1.0 builds unchanged: `key_findings` and `paired_scene_id` are optional.
 
 ## 3. Optional `custom_visuals[]` Specs
