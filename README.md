@@ -1,5 +1,7 @@
 # expert-gap-review · 2026 Year in Review (ICES v1.3.0)
 
+English · [한국어](README.ko.md)
+
 A year-in-review skill that looks through your records of the year for two people: **the expert you were actually becoming** and **the expert you wanted to become**. It sets them side by side and shows where they met and where they came apart. Works with **Claude, ChatGPT and Gemini**.
 
 - **A value-neutral view of expertise.** It covers growth, and it also covers what we get good at without meaning to: procrastination, avoidance, rationalizing, productive procrastination (polishing side tasks), and taking on obligations nobody needed. It looks for both kinds in what you practiced *and* in what you wanted.
@@ -18,29 +20,47 @@ Clone the repository into your personal skills folder:
 git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-gap-review
 ```
 
-Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *"Let's do my 2026 year in review."* The engine needs Python 3.9 or later and nothing else. For other setups, see below.
+Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *"Let's do my 2026 year in review."* The engine needs Python 3.9 or later and nothing else.
+
+**Codex CLI and Gemini CLI:** clone it into that tool's own skills folder instead (for Gemini CLI, `~/.gemini/skills/expert-gap-review`).
 
 ---
 
-## Quick start by platform
+## Install (Claude, ChatGPT and Gemini in the browser)
 
-### 1. Claude (web, desktop, Claude Code)
-- **Claude on the web or desktop:** zip the `expert-gap-review/` folder and upload it under Skills, then type *"Let's do my 2026 year in review."* If you used GitHub's **Download ZIP**, rename the unzipped folder from `expert-gap-review-main` to `expert-gap-review` and zip it again first. You can also skip the install and attach `SKILL.md` and `scripts/ices_engine.py` to a chat.
-- **Claude Code:** see [Install](#install-claude-code).
+All three take a skill as one `.zip` file in the same format.
 
-### 2. ChatGPT (chat, custom GPT, Projects, Codex CLI)
-- **Custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
-- **Ordinary chat:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my 2026 year in review."*
-- **Codex CLI:** put the `expert-gap-review/` folder in your local skills folder.
+**1. Make the file.** On this page choose **Code → Download ZIP** and unzip it. Rename the folder from `expert-gap-review-main` to `expert-gap-review`, keep only `SKILL.md`, `LICENSE`, `scripts/` and `references/` in it, and zip the folder again.
 
-### 3. Gemini (chat, Gem, Gemini CLI)
-- **Gem or chat:** use `SKILL.md` as the instructions and attach `scripts/ices_engine.py`.
-  - If the chat can't run Python, or your Google Takeout `.zip` is too large, make a small bundle on your computer first. Then upload only `ices_bundle.json` and `SKILL.md`:
-  ```bash
-  python scripts/ices_engine.py prepare takeout.zip --out ices_bundle.json --tz America/New_York --max-sample 20
-  ```
-  Replace `America/New_York` with your own time zone. Without `--tz` the engine assumes `Asia/Seoul`.
-- **Gemini CLI:** use `SKILL.md` and `scripts/ices_engine.py` straight from the local folder.
+**2. Upload it.**
+
+| Service | Where |
+|---|---|
+| **Claude** | **Plugins → Add → Upload plugin** (**Customize → Skills** if your sidebar still says Customize) |
+| **ChatGPT** | **Plugins → Skills → Add → Upload from your computer**. ChatGPT scans the file before you can use it. |
+| **Gemini** | On [gemini.google.com](https://gemini.google.com), **Customize → Skills → Create → Upload**. If it refuses the `.zip`, choose the unzipped folder instead. |
+
+**3. Start.** Open a new chat and type *"Let's do my 2026 year in review."*
+
+Menu names were checked in December 2026.
+
+### If you can't upload skills
+
+Not every account can (OpenAI's help page, for one, lists skills for Business, Enterprise, Healthcare and Edu). The review also runs without an install:
+
+- **Any of the three:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my 2026 year in review."*
+- **ChatGPT custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
+- **Gemini Gem:** use `SKILL.md` as the instructions and attach `scripts/ices_engine.py`.
+
+### If the chat can't run Python, or your export is too large
+
+Make a small bundle on your computer first. Then upload only `ices_bundle.json` and `SKILL.md`:
+
+```bash
+python scripts/ices_engine.py prepare takeout.zip --out ices_bundle.json --tz America/New_York --max-sample 20
+```
+
+Replace `America/New_York` with your own time zone. Without `--tz` the engine assumes `Asia/Seoul`.
 
 ---
 
@@ -90,6 +110,7 @@ python tests/test_ices_engine.py
 expert-gap-review/
 ├── SKILL.md                       # Core instructions for all three platforms (works on its own)
 ├── README.md                      # Installation and quick start
+├── README.ko.md                   # The same in Korean
 ├── LICENSE                        # Personal and Nonprofit Use License
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
@@ -130,7 +151,7 @@ The review now reads records outside the AI conversations, so that it looks back
 - After a trial with real Gmail and Google Calendar data (2026-12-22), the way they are read was refined. The calendar is fetched two or three months at a time and kept as one line per entry (date, time, title, who made it). Where a weekly entry goes missing or a stretch is empty, the mail of those days is read. Replies to mail you sent to many people are listed too. Entries and mails created by a booking page, and runs of mail with one subject sent within minutes, are counted separately.
 - The package no longer contains `.zip` files (2026-12-22). The skill upload page rejects them ("Zip cannot contain nested zip files"), so the three exports in `examples/` are now unzipped folders. The engine reads a folder exactly as it reads a `.zip`. A test checks that the package holds no archives.
 - The skill was renamed from `year-in-review-ices` to `expert-gap-review` (2026-12-22). What it does is unchanged.
-- Prepared for publication (2026-12-23): `LICENSE` and `.gitignore` added; the README, the export guide and the demo are now in English, and the demo report is built from the demo exports themselves.
+- Prepared for publication (2026-12-23): `LICENSE` and `.gitignore` added; the README, the export guide and the demo are now in English, with a Korean README beside it, and the demo report is built from the demo exports themselves. The README now shows how to upload the skill to ChatGPT and Gemini as well as Claude.
 - 32 tests, up from 31.
 
 ### v1.2.1 (2026-12-22)
