@@ -30,7 +30,7 @@ Start a new session or run `/reload-skills`, then type `/expert-gap-review` or *
 
 All three take a skill as one `.zip` file in the same format.
 
-**1. Make the file.** On this page choose **Code → Download ZIP** and unzip it. Rename the folder from `expert-gap-review-main` to `expert-gap-review`, keep only `SKILL.md`, `LICENSE`, `scripts/` and `references/` in it, and zip the folder again.
+**1. Download [`expert-gap-review.zip`](https://github.com/cjunekim/expert-gap-review/releases/latest/download/expert-gap-review.zip).** Don't unzip it. (Some browsers, such as Safari, unzip downloads by themselves. If yours did, zip the `expert-gap-review` folder again.) GitHub's **Code → Download ZIP** is the whole repository and isn't meant for uploading.
 
 **2. Upload it.**
 
@@ -46,7 +46,7 @@ Menu names were checked in December 2026.
 
 ### If you can't upload skills
 
-Not every account can (OpenAI's help page, for one, lists skills for Business, Enterprise, Healthcare and Edu). The review also runs without an install:
+Not every account can (OpenAI's help page, for one, lists skills for Business, Enterprise, Healthcare and Edu). The review also runs without an install. Unzip the file from step 1 and use what is inside:
 
 - **Any of the three:** start a new chat, attach `SKILL.md`, `scripts/ices_engine.py` and, if you want, your export `.zip`, and type *"Follow SKILL.md and run my 2026 year in review."*
 - **ChatGPT custom GPT or Project:** paste `SKILL.md` into the instructions, upload `scripts/ices_engine.py` as a knowledge file, and turn on **Code Interpreter**.
@@ -113,6 +113,7 @@ expert-gap-review/
 ├── README.md                      # Installation and quick start
 ├── README.ko.md                   # The same in Korean
 ├── LICENSE                        # Personal and Nonprofit Use License
+├── .github/workflows/release.yml # Builds the release zip when a version tag is pushed
 ├── .gitignore                     # Keeps review output and raw exports out of commits
 ├── scripts/
 │   └── ices_engine.py             # Single-file engine, standard library only (v1.3.0)
@@ -152,7 +153,7 @@ The review now reads records outside the AI conversations, so that it looks back
 - After a trial with real Gmail and Google Calendar data (2026-12-22), the way they are read was refined. The calendar is fetched two or three months at a time and kept as one line per entry (date, time, title, who made it). Where a weekly entry goes missing or a stretch is empty, the mail of those days is read. Replies to mail you sent to many people are listed too. Entries and mails created by a booking page, and runs of mail with one subject sent within minutes, are counted separately.
 - The package no longer contains `.zip` files (2026-12-22). The skill upload page rejects them ("Zip cannot contain nested zip files"), so the three exports in `examples/` are now unzipped folders. The engine reads a folder exactly as it reads a `.zip`. A test checks that the package holds no archives.
 - The skill was renamed from `year-in-review-ices` to `expert-gap-review` (2026-12-22). What it does is unchanged.
-- Prepared for publication (2026-12-23): `LICENSE` and `.gitignore` added; the README, the export guide and the demo are now in English, with a Korean README beside it, and the demo report is built from the demo exports themselves. The README now shows how to upload the skill to ChatGPT and Gemini as well as Claude.
+- Prepared for publication (2026-12-23): `LICENSE` and `.gitignore` added; the README, the export guide and the demo are now in English, with a Korean README beside it, and the demo report is built from the demo exports themselves. The README now shows how to upload the skill to ChatGPT and Gemini as well as Claude, and each release carries a `.zip` ready to upload.
 - 32 tests, up from 31.
 
 ### v1.2.1 (2026-12-22)

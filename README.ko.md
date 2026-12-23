@@ -30,7 +30,7 @@ git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-
 
 세 서비스 모두 스킬을 같은 형식의 `.zip` 파일 하나로 받습니다.
 
-**1. 파일을 만듭니다.** 이 페이지에서 **Code → Download ZIP**을 눌러 받아 압축을 풉니다. 폴더 이름을 `expert-gap-review-main`에서 `expert-gap-review`로 바꾸고, 그 안에 `SKILL.md`, `LICENSE`, `scripts/`, `references/`만 남긴 뒤 폴더를 다시 압축합니다.
+**1. [`expert-gap-review.zip`](https://github.com/cjunekim/expert-gap-review/releases/latest/download/expert-gap-review.zip)을 내려받습니다.** 압축은 풀지 마세요. (Safari처럼 받은 파일의 압축을 저절로 푸는 브라우저라면 `expert-gap-review` 폴더를 다시 압축하세요.) GitHub의 **Code → Download ZIP**은 저장소 전체라서 스킬로 올리는 용도가 아닙니다.
 
 **2. 올립니다.** (메뉴 이름은 영어 화면 기준)
 
@@ -46,7 +46,7 @@ git clone https://github.com/cjunekim/expert-gap-review ~/.claude/skills/expert-
 
 ### 스킬을 올릴 수 없다면
 
-계정에 따라 스킬을 올리지 못할 수 있습니다(예를 들어 OpenAI 도움말은 스킬을 쓸 수 있는 요금제로 Business, Enterprise, Healthcare, Edu를 듭니다). 설치하지 않고도 회고할 수 있습니다.
+계정에 따라 스킬을 올리지 못할 수 있습니다(예를 들어 OpenAI 도움말은 스킬을 쓸 수 있는 요금제로 Business, Enterprise, Healthcare, Edu를 듭니다). 설치하지 않고도 회고할 수 있습니다. 1에서 받은 파일의 압축을 풀어 그 안의 파일을 쓰세요.
 
 - **세 서비스 공통:** 새 채팅에 `SKILL.md`, `scripts/ices_engine.py`, 그리고 원한다면 대화 내보내기 `.zip`을 함께 올리고 *"SKILL.md 절차대로 2026년 회고를 진행해 줘"*라고 입력하세요.
 - **ChatGPT Custom GPT / 프로젝트:** `SKILL.md` 내용을 지침에 붙여 넣고, `scripts/ices_engine.py`를 지식 파일로 올린 뒤 **Code Interpreter(코드 인터프리터)**를 켜세요.
@@ -113,6 +113,7 @@ expert-gap-review/
 ├── README.md                      # 설치와 시작 안내 (영어)
 ├── README.ko.md                   # 설치와 시작 안내 (한국어)
 ├── LICENSE                        # Personal and Nonprofit Use License
+├── .github/workflows/release.yml # 버전 태그를 올리면 Release용 zip을 만듦
 ├── .gitignore                     # 회고 결과물과 내보내기 원본이 커밋되지 않게 막음
 ├── scripts/
 │   └── ices_engine.py             # 단일 파일 표준 라이브러리 전용 엔진 (v1.3.0)
@@ -153,7 +154,7 @@ AI와 나눈 대화만이 아니라 한 해 전체를 돌아보도록, 대화 �
 - 실제 Gmail과 Google Calendar로 한 번 시험한 뒤(2026-12-22) 읽는 방법을 고쳤습니다. 캘린더는 두세 달씩 가져와 항목마다 한 줄(날짜, 시간, 제목, 만든 사람)만 남깁니다. 매주 있던 일정이 빠지거나 항목이 없는 기간이 있으면 그 날짜의 메일을 읽습니다. 사용자가 여러 사람에게 보낸 메일에 온 답장도 목록으로 봅니다. 예약 페이지가 만든 항목과 메일, 몇 분 사이에 같은 제목으로 나간 여러 통의 메일은 따로 셉니다.
 - 패키지 안에 `.zip` 파일을 두지 않습니다(2026-12-22). 스킬을 올리는 화면이 "Zip cannot contain nested zip files"라며 받지 않아서, `examples/`의 합성 내보내기 세 개를 압축을 푼 폴더로 바꿨습니다. 내용은 같고, 엔진은 폴더도 `.zip`과 똑같이 읽습니다. 테스트 하나가 패키지에 압축 파일이 없는지 확인합니다.
 - 스킬 이름을 `year-in-review-ices`에서 `expert-gap-review`로 바꿨습니다(2026-12-22). 하는 일은 같습니다.
-- 공개를 준비했습니다(2026-12-23). `LICENSE`와 `.gitignore`를 넣었습니다. README, 내보내기 안내, 데모를 영어로 바꾸고 한국어 README를 따로 두었습니다. 데모 보고서는 데모 데이터로 새로 만들었습니다. README에 ChatGPT와 Gemini에 스킬을 올리는 방법도 적었습니다.
+- 공개를 준비했습니다(2026-12-23). `LICENSE`와 `.gitignore`를 넣었습니다. README, 내보내기 안내, 데모를 영어로 바꾸고 한국어 README를 따로 두었습니다. 데모 보고서는 데모 데이터로 새로 만들었습니다. README에 ChatGPT와 Gemini에 스킬을 올리는 방법도 적었습니다. Release마다 바로 올릴 수 있는 `.zip`이 붙습니다.
 
 ### v1.2.1 (2026-12-22)
 확인 메시지에 답을 받은 뒤 보고서까지 만든 첫 실제 실행에서 드러난 문제를 고쳤습니다.

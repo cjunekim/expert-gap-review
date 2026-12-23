@@ -1,0 +1,48 @@
+# Push a version tag (for example v1.3.0) to publish a release.
+# Runs the tests, packs the files the skill needs into expert-gap-review.zip,
+# and attaches it to the release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the engine version
+        run: |
+          version=$(sed -n 's/^ENGINE_VERSION = "\(.*\)"/\1/p' scripts/ices_engine.py)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match ENGINE_VERSION $version"
+            exit 1
+          fi
+
+      - name: Run the tests
+        run: python3 -B tests/test_ices_engine.py
+
+      # The folder inside the zip must have the skill's name.
+      - name: Pack the skill
+        run: |
+          mkdir -p dist/expert-gap-review
+          cp -r SKILL.md scripts references dist/expert-gap-review/
+          cp LICENSE dist/expert-gap-review/LICENSE.txt
+          cd dist && zip -rX expert-gap-review.zip expert-gap-review
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          Download **expert-gap-review.zip** below and upload it to Claude, ChatGPT or Gemini as a skill. The "Source code" files are the whole repository and are not meant for uploading.
+
+          [How to install](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md) · [설치 방법](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.ko.md) · [Changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#changelog)
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/expert-gap-review.zip \
+            --verify-tag --title "expert-gap-review $GITHUB_REF_NAME" --notes-file notes.md
